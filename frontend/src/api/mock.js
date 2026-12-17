@@ -1,0 +1,266 @@
+// In-browser mock of the Express API, persisted in localStorage. It mirrors
+// the routes the real backend will expose so pages don't need to change when
+// it lands. Demo admin account: admin@demo.ma / admin123.
+import { seedSkills, seedCatalog } from './seed'
+import { cvToText } from '../cv/model'
+import {
+  analyzeOffers, atsChecks, extractSkills, hybrid, rulesScore, semanticScore, ALPHA,
+} from '../lib/nlpLite'
+
+const DB_KEY = 'ats.mockdb'
+const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms))
+const uid = () => Math.random().toString(36).slice(2, 10)
+const now = () => new Date().toISOString()
+
+class MockError extends Error {
+  constructor(message, status) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function hash(password) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function load() {
+  const raw = localStorage.getItem(DB_KEY)
+  if (raw) return JSON.parse(raw)
+  const db = {
+    users: [{ id: 'admin', name: 'Administrateur', email: 'admin@demo.ma', role: 'admin', password: await hash('admin123') }],
+    cvs: [],
+    targetJobs: [],
+    skills: seedSkills,
+    offers: seedCatalog,
+  }
+  save(db)
+  return db
+}
+const save = (db) => localStorage.setItem(DB_KEY, JSON.stringify(db))
+
+const publicUser = ({ password: _p, ...u }) => u
+const cvSummary = ({ content: _c, history: _h, ...cv }) => cv
+const skillLabel = (db, id) => db.skills.find((s) => s.id === id)
+
+function jobView(db, job) {
+  const offers = job.offerIds.map((id) => db.offers.find((o) => o.id === id)).filter(Boolean)
+  const requirements = analyzeOffers(offers, db.skills).map((r) => {
+    const s = skillLabel(db, r.skillId)
+    return { ...r, label: s?.label ?? r.skillId, category: s?.category ?? 'Autre' }
+  })
+  return { ...job, offers, requirements, offerCount: offers.length }
+}
+
+function compareCvToOffers(db, cv, offers, requirements) {
+  const text = cvToText(cv.content)
+  const cvSkills = extractSkills(text, db.skills)
+  const rules = rulesScore(requirements, cvSkills)
+  const semantic = offers.length
+    ? offers.reduce((s, o) => s + semanticScore(text, o.text), 0) / offers.length
+    : 0
+  return { text, cvSkills, rules, semantic, hybrid: hybrid(rules, semantic) }
+}
+
+const routes = [
+  // ---------- Auth ----------
+  ['POST', '/auth/register', async (db, { body }) => {
+    const email = body.email?.trim().toLowerCase()
+    if (!email || !body.password || body.password.length < 8)
+      throw new MockError('E-mail et mot de passe (8 caractères minimum) requis.', 400)
+    if (db.users.some((u) => u.email === email)) throw new MockError('Cette adresse e-mail est déjà utilisée.', 409)
+    const user = { id: uid(), name: body.name?.trim() || email, email, role: 'candidate', password: await hash(body.password) }
+    db.users.push(user)
+    return { token: `mock.${user.id}`, user: publicUser(user) }
+  }],
+  ['POST', '/auth/login', async (db, { body }) => {
+    const user = db.users.find((u) => u.email === body.email?.trim().toLowerCase())
+    if (!user || user.password !== (await hash(body.password || ''))) throw new MockError('Identifiants incorrects.', 401)
+    return { token: `mock.${user.id}`, user: publicUser(user) }
+  }],
+  ['GET', '/auth/me', (db, { user }) => publicUser(user)],
+  ['DELETE', '/auth/me', (db, { user }) => {
+    db.users = db.users.filter((u) => u.id !== user.id)
+    db.cvs = db.cvs.filter((c) => c.userId !== user.id)
+    db.targetJobs = db.targetJobs.filter((j) => j.userId !== user.id)
+    return null
+  }],
+
+  // ---------- CVs ----------
+  ['GET', '/cvs', (db, { user }) =>
+    db.cvs.filter((c) => c.userId === user.id).map(cvSummary).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))],
+  ['POST', '/cvs/import', () => {
+    throw new MockError('L’import PDF/DOCX nécessite le service NLP (indisponible en mode démo).', 501)
+  }],
+  ['POST', '/cvs', (db, { user, body }) => {
+    const cv = { id: uid(), userId: user.id, title: body.title || 'Mon CV', template: body.template || 'classic', content: body.content, lastScore: null, history: [], updatedAt: now() }
+    db.cvs.push(cv)
+    return cv
+  }],
+  ['GET', '/cvs/:id', (db, { cv }) => cv],
+  ['PUT', '/cvs/:id', (db, { cv, body }) => {
+    Object.assign(cv, { title: body.title ?? cv.title, template: body.template ?? cv.template, content: body.content ?? cv.content, updatedAt: now() })
+    return cv
+  }],
+  ['DELETE', '/cvs/:id', (db, { cv }) => {
+    db.cvs = db.cvs.filter((c) => c.id !== cv.id)
+    return null
+  }],
+  ['POST', '/cvs/:id/duplicate', (db, { cv }) => {
+    const copy = { ...structuredClone(cv), id: uid(), title: `${cv.title} (copie)`, lastScore: null, history: [], updatedAt: now() }
+    db.cvs.push(copy)
+    return cvSummary(copy)
+  }],
+  ['GET', '/cvs/:id/ats-view', (db, { cv }) => {
+    const text = cvToText(cv.content)
+    const skills = [...extractSkills(text, db.skills)].map((id) => skillLabel(db, id)?.label)
+    return { extractedText: text, checks: atsChecks(text), skills }
+  }],
+  ['GET', '/cvs/:id/recommendations', (db, { cv }) => {
+    const catalog = db.offers.filter((o) => o.inCatalog)
+    return catalog
+      .map((offer) => {
+        const reqs = [...extractSkills(offer.text, db.skills)].map((skillId) => ({ skillId, weight: 1 }))
+        const r = compareCvToOffers(db, cv, [offer], reqs)
+        const label = (x) => skillLabel(db, x.skillId)?.label
+        return {
+          offer,
+          scores: { rules: r.rules, semantic: r.semantic, hybrid: r.hybrid },
+          common: reqs.filter((x) => r.cvSkills.has(x.skillId)).map(label),
+          missing: reqs.filter((x) => !r.cvSkills.has(x.skillId)).map(label),
+        }
+      })
+      .filter((x) => x.scores.hybrid >= 0.15)
+      .sort((a, b) => b.scores.hybrid - a.scores.hybrid)
+      .slice(0, 10)
+      .map((x, i) => ({ ...x, rank: i + 1 }))
+  }],
+
+  // ---------- Target jobs ----------
+  ['GET', '/target-jobs', (db, { user }) =>
+    db.targetJobs.filter((j) => j.userId === user.id).map((j) => ({ id: j.id, title: j.title, offerCount: j.offerIds.length, updatedAt: j.updatedAt }))],
+  ['POST', '/target-jobs', (db, { user, body }) => {
+    if (!body.title?.trim()) throw new MockError('Intitulé du poste requis.', 400)
+    const job = { id: uid(), userId: user.id, title: body.title.trim(), offerIds: [], updatedAt: now() }
+    db.targetJobs.push(job)
+    return jobView(db, job)
+  }],
+  ['GET', '/target-jobs/:id', (db, { job }) => jobView(db, job)],
+  ['DELETE', '/target-jobs/:id', (db, { job }) => {
+    db.targetJobs = db.targetJobs.filter((j) => j.id !== job.id)
+    db.offers = db.offers.filter((o) => o.inCatalog || !job.offerIds.includes(o.id))
+    return null
+  }],
+  ['POST', '/target-jobs/:id/offers', (db, { job, body }) => {
+    if (!body.text?.trim()) throw new MockError('Le texte de l’offre est requis.', 400)
+    const offer = { id: uid(), title: body.title || 'Offre sans titre', company: body.company || '', text: body.text, inCatalog: false }
+    db.offers.push(offer)
+    job.offerIds.push(offer.id)
+    job.updatedAt = now()
+    return jobView(db, job)
+  }],
+  ['DELETE', '/target-jobs/:id/offers/:offerId', (db, { job, params }) => {
+    job.offerIds = job.offerIds.filter((id) => id !== params.offerId)
+    db.offers = db.offers.filter((o) => o.inCatalog || o.id !== params.offerId)
+    return jobView(db, job)
+  }],
+  ['POST', '/target-jobs/:id/compare', (db, { job, user, body }) => {
+    const cv = db.cvs.find((c) => c.id === body.cvId && c.userId === user.id)
+    if (!cv) throw new MockError('CV introuvable.', 404)
+    const view = jobView(db, job)
+    if (!view.offers.length) throw new MockError('Ajoutez au moins une offre à ce poste cible.', 400)
+    const r = compareCvToOffers(db, cv, view.offers, view.requirements)
+    const present = view.requirements.filter((x) => r.cvSkills.has(x.skillId))
+    const missing = view.requirements.filter((x) => !r.cvSkills.has(x.skillId))
+    const checks = atsChecks(r.text)
+    const n = view.offers.length
+    const recommendations = [
+      ...missing.slice(0, 5).map((m) => ({
+        priority: m.weight >= 0.5 ? 'haute' : 'moyenne',
+        text: `Ajoutez « ${m.label} » si vous la maîtrisez : demandée dans ${m.freq} offre${m.freq > 1 ? 's' : ''} sur ${n}.`,
+      })),
+      ...checks.filter((c) => !c.ok).map((c) => ({ priority: 'moyenne', text: c.fix })),
+    ]
+    const scores = { rules: r.rules, semantic: r.semantic, hybrid: r.hybrid, alpha: ALPHA }
+    cv.lastScore = r.hybrid
+    cv.history = [...(cv.history || []), { jobId: job.id, jobTitle: job.title, score: r.hybrid, at: now() }]
+    return {
+      cvId: cv.id, jobId: job.id, scores, present, missing,
+      // Needs SBERT embeddings: always empty in the mock.
+      probablyCovered: [],
+      checks, recommendations, createdAt: now(),
+    }
+  }],
+
+  // ---------- Admin ----------
+  ['GET', '/admin/skills', (db) => db.skills],
+  ['POST', '/admin/skills', (db, { body }) => {
+    if (!body.label?.trim()) throw new MockError('Libellé requis.', 400)
+    const split = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean)
+    const skill = {
+      id: uid(), label: body.label.trim(), category: body.category || 'Autre',
+      variantsFr: split(body.variantsFr).length ? split(body.variantsFr) : [body.label.trim()],
+      variantsEn: split(body.variantsEn),
+    }
+    db.skills.push(skill)
+    return skill
+  }],
+  ['DELETE', '/admin/skills/:id', (db, { params }) => {
+    db.skills = db.skills.filter((s) => s.id !== params.id)
+    return null
+  }],
+  ['GET', '/admin/offers', (db) => db.offers.filter((o) => o.inCatalog)],
+  ['POST', '/admin/offers', (db, { body }) => {
+    if (!body.title?.trim() || !body.text?.trim()) throw new MockError('Titre et texte requis.', 400)
+    const offer = { id: uid(), title: body.title, company: body.company || '', location: body.location || '', text: body.text, inCatalog: true }
+    db.offers.push(offer)
+    return offer
+  }],
+  ['DELETE', '/admin/offers/:id', (db, { params }) => {
+    db.offers = db.offers.filter((o) => o.id !== params.id)
+    return null
+  }],
+]
+
+function match(pattern, path) {
+  const p = pattern.split('/')
+  const a = path.split('/')
+  if (p.length !== a.length) return null
+  const params = {}
+  for (let i = 0; i < p.length; i++) {
+    if (p[i].startsWith(':')) params[p[i].slice(1)] = decodeURIComponent(a[i])
+    else if (p[i] !== a[i]) return null
+  }
+  return params
+}
+
+export async function mockRequest(method, path, body, token) {
+  await delay()
+  const db = await load()
+  for (const [m, pattern, handler] of routes) {
+    if (m !== method) continue
+    const params = match(pattern, path)
+    if (!params) continue
+
+    const ctx = { body: body ?? {}, params }
+    const isPublic = pattern === '/auth/register' || pattern === '/auth/login'
+    if (!isPublic) {
+      ctx.user = db.users.find((u) => token === `mock.${u.id}`)
+      if (!ctx.user) throw new MockError('Session expirée, reconnectez-vous.', 401)
+      if (pattern.startsWith('/admin') && ctx.user.role !== 'admin') throw new MockError('Accès réservé à l’administrateur.', 403)
+      // Ownership checks: a user only ever sees their own CVs and target jobs.
+      if (pattern.startsWith('/cvs/:id')) {
+        ctx.cv = db.cvs.find((c) => c.id === params.id && c.userId === ctx.user.id)
+        if (!ctx.cv) throw new MockError('CV introuvable.', 404)
+      }
+      if (pattern.startsWith('/target-jobs/:id')) {
+        ctx.job = db.targetJobs.find((j) => j.id === params.id && j.userId === ctx.user.id)
+        if (!ctx.job) throw new MockError('Poste cible introuvable.', 404)
+      }
+    }
+    const result = await handler(db, ctx)
+    save(db)
+    return result === undefined ? null : structuredClone(result)
+  }
+  throw new MockError(`Route inconnue : ${method} ${path}`, 404)
+}
