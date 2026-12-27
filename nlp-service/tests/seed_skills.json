@@ -1,0 +1,428 @@
+[
+ {
+  "id": "javascript",
+  "label": "JavaScript",
+  "category": "Langage",
+  "variantsFr": [
+   "javascript",
+   "js"
+  ],
+  "variantsEn": [
+   "javascript",
+   "js",
+   "ecmascript"
+  ]
+ },
+ {
+  "id": "typescript",
+  "label": "TypeScript",
+  "category": "Langage",
+  "variantsFr": [
+   "typescript"
+  ],
+  "variantsEn": [
+   "typescript",
+   "ts"
+  ]
+ },
+ {
+  "id": "java",
+  "label": "Java",
+  "category": "Langage",
+  "variantsFr": [
+   "java"
+  ],
+  "variantsEn": [
+   "java"
+  ]
+ },
+ {
+  "id": "python",
+  "label": "Python",
+  "category": "Langage",
+  "variantsFr": [
+   "python"
+  ],
+  "variantsEn": [
+   "python"
+  ]
+ },
+ {
+  "id": "csharp",
+  "label": "C#",
+  "category": "Langage",
+  "variantsFr": [
+   "c#"
+  ],
+  "variantsEn": [
+   "c#",
+   "csharp"
+  ]
+ },
+ {
+  "id": "php",
+  "label": "PHP",
+  "category": "Langage",
+  "variantsFr": [
+   "php"
+  ],
+  "variantsEn": [
+   "php"
+  ]
+ },
+ {
+  "id": "sql",
+  "label": "SQL",
+  "category": "Base de données",
+  "variantsFr": [
+   "sql"
+  ],
+  "variantsEn": [
+   "sql"
+  ]
+ },
+ {
+  "id": "mongodb",
+  "label": "MongoDB",
+  "category": "Base de données",
+  "variantsFr": [
+   "mongodb",
+   "mongo"
+  ],
+  "variantsEn": [
+   "mongodb",
+   "mongo"
+  ]
+ },
+ {
+  "id": "postgresql",
+  "label": "PostgreSQL",
+  "category": "Base de données",
+  "variantsFr": [
+   "postgresql",
+   "postgres"
+  ],
+  "variantsEn": [
+   "postgresql",
+   "postgres"
+  ]
+ },
+ {
+  "id": "mysql",
+  "label": "MySQL",
+  "category": "Base de données",
+  "variantsFr": [
+   "mysql"
+  ],
+  "variantsEn": [
+   "mysql"
+  ]
+ },
+ {
+  "id": "springboot",
+  "label": "Spring Boot",
+  "category": "Framework",
+  "variantsFr": [
+   "spring boot",
+   "springboot"
+  ],
+  "variantsEn": [
+   "spring boot",
+   "springboot"
+  ]
+ },
+ {
+  "id": "react",
+  "label": "React",
+  "category": "Framework",
+  "variantsFr": [
+   "react",
+   "reactjs",
+   "react.js"
+  ],
+  "variantsEn": [
+   "react",
+   "reactjs",
+   "react.js"
+  ]
+ },
+ {
+  "id": "angular",
+  "label": "Angular",
+  "category": "Framework",
+  "variantsFr": [
+   "angular"
+  ],
+  "variantsEn": [
+   "angular"
+  ]
+ },
+ {
+  "id": "nodejs",
+  "label": "Node.js",
+  "category": "Framework",
+  "variantsFr": [
+   "node.js",
+   "nodejs",
+   "node"
+  ],
+  "variantsEn": [
+   "node.js",
+   "nodejs",
+   "node"
+  ]
+ },
+ {
+  "id": "express",
+  "label": "Express",
+  "category": "Framework",
+  "variantsFr": [
+   "express",
+   "express.js"
+  ],
+  "variantsEn": [
+   "express",
+   "express.js"
+  ]
+ },
+ {
+  "id": "dotnet",
+  "label": ".NET",
+  "category": "Framework",
+  "variantsFr": [
+   ".net",
+   "asp.net"
+  ],
+  "variantsEn": [
+   ".net",
+   "asp.net",
+   "dotnet"
+  ]
+ },
+ {
+  "id": "laravel",
+  "label": "Laravel",
+  "category": "Framework",
+  "variantsFr": [
+   "laravel"
+  ],
+  "variantsEn": [
+   "laravel"
+  ]
+ },
+ {
+  "id": "restapi",
+  "label": "API REST",
+  "category": "Concept",
+  "variantsFr": [
+   "api rest",
+   "apis rest",
+   "services web rest"
+  ],
+  "variantsEn": [
+   "rest api",
+   "rest apis",
+   "restful services",
+   "restful"
+  ]
+ },
+ {
+  "id": "microservices",
+  "label": "Microservices",
+  "category": "Concept",
+  "variantsFr": [
+   "microservices",
+   "architecture microservices"
+  ],
+  "variantsEn": [
+   "microservices"
+  ]
+ },
+ {
+  "id": "oop",
+  "label": "Programmation orientée objet",
+  "category": "Concept",
+  "variantsFr": [
+   "programmation orientee objet",
+   "poo"
+  ],
+  "variantsEn": [
+   "object-oriented programming",
+   "oop"
+  ]
+ },
+ {
+  "id": "docker",
+  "label": "Docker",
+  "category": "Outil",
+  "variantsFr": [
+   "docker"
+  ],
+  "variantsEn": [
+   "docker"
+  ]
+ },
+ {
+  "id": "kubernetes",
+  "label": "Kubernetes",
+  "category": "Outil",
+  "variantsFr": [
+   "kubernetes",
+   "k8s"
+  ],
+  "variantsEn": [
+   "kubernetes",
+   "k8s"
+  ]
+ },
+ {
+  "id": "git",
+  "label": "Git",
+  "category": "Outil",
+  "variantsFr": [
+   "git",
+   "github",
+   "gitlab"
+  ],
+  "variantsEn": [
+   "git",
+   "github",
+   "gitlab"
+  ]
+ },
+ {
+  "id": "cicd",
+  "label": "CI/CD",
+  "category": "Outil",
+  "variantsFr": [
+   "ci/cd",
+   "integration continue"
+  ],
+  "variantsEn": [
+   "ci/cd",
+   "continuous integration"
+  ]
+ },
+ {
+  "id": "linux",
+  "label": "Linux",
+  "category": "Outil",
+  "variantsFr": [
+   "linux"
+  ],
+  "variantsEn": [
+   "linux"
+  ]
+ },
+ {
+  "id": "aws",
+  "label": "AWS",
+  "category": "Cloud",
+  "variantsFr": [
+   "aws"
+  ],
+  "variantsEn": [
+   "aws",
+   "amazon web services"
+  ]
+ },
+ {
+  "id": "azure",
+  "label": "Azure",
+  "category": "Cloud",
+  "variantsFr": [
+   "azure"
+  ],
+  "variantsEn": [
+   "azure"
+  ]
+ },
+ {
+  "id": "agile",
+  "label": "Agile / Scrum",
+  "category": "Méthode",
+  "variantsFr": [
+   "agile",
+   "scrum",
+   "methodes agiles"
+  ],
+  "variantsEn": [
+   "agile",
+   "scrum"
+  ]
+ },
+ {
+  "id": "projectmgmt",
+  "label": "Gestion de projet",
+  "category": "Méthode",
+  "variantsFr": [
+   "gestion de projet",
+   "pilotage de projet"
+  ],
+  "variantsEn": [
+   "project management"
+  ]
+ },
+ {
+  "id": "unittest",
+  "label": "Tests unitaires",
+  "category": "Méthode",
+  "variantsFr": [
+   "tests unitaires",
+   "junit",
+   "jest"
+  ],
+  "variantsEn": [
+   "unit testing",
+   "unit tests",
+   "junit",
+   "jest"
+  ]
+ },
+ {
+  "id": "communication",
+  "label": "Communication",
+  "category": "Savoir-être",
+  "variantsFr": [
+   "communication"
+  ],
+  "variantsEn": [
+   "communication"
+  ]
+ },
+ {
+  "id": "teamwork",
+  "label": "Travail en équipe",
+  "category": "Savoir-être",
+  "variantsFr": [
+   "travail en equipe",
+   "esprit d'equipe"
+  ],
+  "variantsEn": [
+   "teamwork",
+   "team player"
+  ]
+ },
+ {
+  "id": "english",
+  "label": "Anglais",
+  "category": "Langue",
+  "variantsFr": [
+   "anglais"
+  ],
+  "variantsEn": [
+   "english"
+  ]
+ },
+ {
+  "id": "french",
+  "label": "Français",
+  "category": "Langue",
+  "variantsFr": [
+   "francais"
+  ],
+  "variantsEn": [
+   "french"
+  ]
+ }
+]

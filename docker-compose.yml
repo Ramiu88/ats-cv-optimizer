@@ -1,0 +1,48 @@
+# Four containers (section 3 of chapter 4 of the report): the front end, the
+# Express API, the NLP service and MongoDB. Only the front end is exposed;
+# the API and the NLP service are reachable only on the internal network.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 5
+
+  nlp:
+    build: ./nlp-service
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017/ats-cv-optimizer
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      MONGO_URL: mongodb://mongo:27017/ats-cv-optimizer
+      NLP_URL: http://nlp:8000
+      JWT_SECRET: ${JWT_SECRET:?définissez JWT_SECRET dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:

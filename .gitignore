@@ -1,0 +1,7 @@
+.env
+.DS_Store
+node_modules/
+# NLP service
+.venv/
+__pycache__/
+.pytest_cache/

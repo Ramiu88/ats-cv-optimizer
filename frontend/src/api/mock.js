@@ -61,7 +61,8 @@ function match(db, cv, offers, requirements) {
   const text = cvToText(cv.content)
   const cvSkills = extractSkills(text, db.skills)
   const coverage = coverageScore(requirements, cvSkills, text, skillsById(db), THETA)
-  const semantic = offers.length ? offers.reduce((s, o) => s + semanticScore(text, o.text), 0) / offers.length : 0
+  // Eq. 3.5 averages over every offer segment, so the offers are pooled.
+  const semantic = semanticScore(text, offers.map((o) => o.text).join('\n'))
   return {
     scores: { coverage: coverage.score, semantic, hybrid: hybrid(coverage.score, semantic, ALPHA) },
     items: coverage.items.map((x) => withLabel(db, x)),
