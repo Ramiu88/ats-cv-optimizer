@@ -2,12 +2,15 @@
 // the routes the real backend will expose so pages don't need to change when
 // it lands. Demo admin account: admin@demo.ma / admin123.
 import { seedSkills, seedCatalog } from './seed'
-import { cvToText } from '../cv/model'
+import { cvToText, dateStats } from '../cv/model'
 import {
-  analyzeOffers, atsChecks, extractSkills, hybrid, rulesScore, semanticScore, ALPHA,
+  ALPHA, THETA, READABILITY_WEIGHTS,
+  analyzeOffers, coverageScore, extractSkills, hybrid, readabilityScore, semanticScore,
 } from '../lib/nlpLite'
 
 const DB_KEY = 'ats.mockdb'
+const RECOMMENDATION_MIN_SCORE = 0.15
+const RECOMMENDATION_LIMIT = 10
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
 const now = () => new Date().toISOString()
@@ -28,7 +31,7 @@ async function load() {
   const raw = localStorage.getItem(DB_KEY)
   if (raw) return JSON.parse(raw)
   const db = {
-    users: [{ id: 'admin', name: 'Administrateur', email: 'admin@demo.ma', role: 'admin', password: await hash('admin123') }],
+    users: [{ id: 'admin', name: 'Administrateur', email: 'admin@demo.ma', role: 'admin', password: await hash('admin123'), createdAt: now() }],
     cvs: [],
     targetJobs: [],
     skills: seedSkills,
@@ -41,25 +44,40 @@ const save = (db) => localStorage.setItem(DB_KEY, JSON.stringify(db))
 
 const publicUser = ({ password: _p, ...u }) => u
 const cvSummary = ({ content: _c, history: _h, ...cv }) => cv
-const skillLabel = (db, id) => db.skills.find((s) => s.id === id)
+const skillsById = (db) => new Map(db.skills.map((s) => [s.id, s]))
+const withLabel = (db, r) => {
+  const s = db.skills.find((x) => x.id === r.skillId)
+  return { ...r, label: s?.label ?? r.skillId, category: s?.category ?? 'Autre' }
+}
 
 function jobView(db, job) {
   const offers = job.offerIds.map((id) => db.offers.find((o) => o.id === id)).filter(Boolean)
-  const requirements = analyzeOffers(offers, db.skills).map((r) => {
-    const s = skillLabel(db, r.skillId)
-    return { ...r, label: s?.label ?? r.skillId, category: s?.category ?? 'Autre' }
-  })
+  const requirements = analyzeOffers(offers, db.skills).map((r) => withLabel(db, r))
   return { ...job, offers, requirements, offerCount: offers.length }
 }
 
-function compareCvToOffers(db, cv, offers, requirements) {
+/** S_comp, S_sém and S between a CV and a set of offers with their requirements. */
+function match(db, cv, offers, requirements) {
   const text = cvToText(cv.content)
   const cvSkills = extractSkills(text, db.skills)
-  const rules = rulesScore(requirements, cvSkills)
-  const semantic = offers.length
-    ? offers.reduce((s, o) => s + semanticScore(text, o.text), 0) / offers.length
-    : 0
-  return { text, cvSkills, rules, semantic, hybrid: hybrid(rules, semantic) }
+  const coverage = coverageScore(requirements, cvSkills, text, skillsById(db), THETA)
+  const semantic = offers.length ? offers.reduce((s, o) => s + semanticScore(text, o.text), 0) / offers.length : 0
+  return {
+    scores: { coverage: coverage.score, semantic, hybrid: hybrid(coverage.score, semantic, ALPHA) },
+    items: coverage.items.map((x) => withLabel(db, x)),
+  }
+}
+
+function readability(cv) {
+  const text = cvToText(cv.content)
+  // Every editor template is single-column; real layout analysis (word
+  // positions from pdfplumber) only exists in the NLP service.
+  const result = readabilityScore(text, { layout: { twoColumnLineShare: 0 }, dates: dateStats(cv.content) })
+  return { ...result, extractedText: text }
+}
+
+function addHistory(cv, entry) {
+  cv.history = [...(cv.history || []), { id: uid(), at: now(), ...entry }]
 }
 
 const routes = [
@@ -69,7 +87,7 @@ const routes = [
     if (!email || !body.password || body.password.length < 8)
       throw new MockError('E-mail et mot de passe (8 caractères minimum) requis.', 400)
     if (db.users.some((u) => u.email === email)) throw new MockError('Cette adresse e-mail est déjà utilisée.', 409)
-    const user = { id: uid(), name: body.name?.trim() || email, email, role: 'candidate', password: await hash(body.password) }
+    const user = { id: uid(), name: body.name?.trim() || email, email, role: 'candidate', password: await hash(body.password), createdAt: now() }
     db.users.push(user)
     return { token: `mock.${user.id}`, user: publicUser(user) }
   }],
@@ -80,9 +98,7 @@ const routes = [
   }],
   ['GET', '/auth/me', (db, { user }) => publicUser(user)],
   ['DELETE', '/auth/me', (db, { user }) => {
-    db.users = db.users.filter((u) => u.id !== user.id)
-    db.cvs = db.cvs.filter((c) => c.userId !== user.id)
-    db.targetJobs = db.targetJobs.filter((j) => j.userId !== user.id)
+    deleteUserData(db, user.id)
     return null
   }],
 
@@ -93,7 +109,10 @@ const routes = [
     throw new MockError('L’import PDF/DOCX nécessite le service NLP (indisponible en mode démo).', 501)
   }],
   ['POST', '/cvs', (db, { user, body }) => {
-    const cv = { id: uid(), userId: user.id, title: body.title || 'Mon CV', template: body.template || 'classic', content: body.content, lastScore: null, history: [], updatedAt: now() }
+    const cv = {
+      id: uid(), userId: user.id, title: body.title || 'Mon CV', template: body.template || 'classic', content: body.content,
+      lastMatchingScore: null, lastReadabilityScore: null, history: [], updatedAt: now(),
+    }
     db.cvs.push(cv)
     return cv
   }],
@@ -107,33 +126,36 @@ const routes = [
     return null
   }],
   ['POST', '/cvs/:id/duplicate', (db, { cv }) => {
-    const copy = { ...structuredClone(cv), id: uid(), title: `${cv.title} (copie)`, lastScore: null, history: [], updatedAt: now() }
+    const copy = {
+      ...structuredClone(cv), id: uid(), title: `${cv.title} (copie)`,
+      lastMatchingScore: null, lastReadabilityScore: null, history: [], updatedAt: now(),
+    }
     db.cvs.push(copy)
     return cvSummary(copy)
   }],
-  ['GET', '/cvs/:id/ats-view', (db, { cv }) => {
-    const text = cvToText(cv.content)
-    const skills = [...extractSkills(text, db.skills)].map((id) => skillLabel(db, id)?.label)
-    return { extractedText: text, checks: atsChecks(text), skills }
+  ['POST', '/cvs/:id/readability', (db, { cv }) => {
+    const r = readability(cv)
+    const skills = [...extractSkills(r.extractedText, db.skills)].map((id) => withLabel(db, { skillId: id }).label)
+    cv.lastReadabilityScore = r.score
+    addHistory(cv, { type: 'readability', score: r.score, criteria: r.criteria.map(({ id, score }) => ({ id, score })), params: { weights: READABILITY_WEIGHTS } })
+    return { ...r, skills, params: { weights: READABILITY_WEIGHTS }, createdAt: now() }
   }],
+  ['GET', '/cvs/:id/history', (db, { cv }) => [...(cv.history || [])].reverse()],
   ['GET', '/cvs/:id/recommendations', (db, { cv }) => {
     const catalog = db.offers.filter((o) => o.inCatalog)
-    return catalog
+    const items = catalog
       .map((offer) => {
-        const reqs = [...extractSkills(offer.text, db.skills)].map((skillId) => ({ skillId, weight: 1 }))
-        const r = compareCvToOffers(db, cv, [offer], reqs)
-        const label = (x) => skillLabel(db, x.skillId)?.label
-        return {
-          offer,
-          scores: { rules: r.rules, semantic: r.semantic, hybrid: r.hybrid },
-          common: reqs.filter((x) => r.cvSkills.has(x.skillId)).map(label),
-          missing: reqs.filter((x) => !r.cvSkills.has(x.skillId)).map(label),
-        }
+        // Single offer: every weight w_k is 1.
+        const reqs = [...extractSkills(offer.text, db.skills)].map((skillId) => withLabel(db, { skillId, freq: 1, weight: 1 }))
+        const r = match(db, cv, [offer], reqs)
+        const by = (status) => r.items.filter((x) => x.status === status).map((x) => x.label)
+        return { offer, scores: r.scores, common: by('present'), probable: by('probable'), missing: by('missing') }
       })
-      .filter((x) => x.scores.hybrid >= 0.15)
+      .filter((x) => x.scores.hybrid >= RECOMMENDATION_MIN_SCORE)
       .sort((a, b) => b.scores.hybrid - a.scores.hybrid)
-      .slice(0, 10)
+      .slice(0, RECOMMENDATION_LIMIT)
       .map((x, i) => ({ ...x, rank: i + 1 }))
+    return { catalogSize: catalog.length, minScore: RECOMMENDATION_MIN_SCORE, items }
   }],
 
   // ---------- Target jobs ----------
@@ -169,27 +191,25 @@ const routes = [
     if (!cv) throw new MockError('CV introuvable.', 404)
     const view = jobView(db, job)
     if (!view.offers.length) throw new MockError('Ajoutez au moins une offre à ce poste cible.', 400)
-    const r = compareCvToOffers(db, cv, view.offers, view.requirements)
-    const present = view.requirements.filter((x) => r.cvSkills.has(x.skillId))
-    const missing = view.requirements.filter((x) => !r.cvSkills.has(x.skillId))
-    const checks = atsChecks(r.text)
+    const { scores, items } = match(db, cv, view.offers, view.requirements)
+    const present = items.filter((x) => x.status === 'present')
+    const probable = items.filter((x) => x.status === 'probable')
+    const missing = items.filter((x) => x.status === 'missing')
     const n = view.offers.length
     const recommendations = [
       ...missing.slice(0, 5).map((m) => ({
         priority: m.weight >= 0.5 ? 'haute' : 'moyenne',
         text: `Ajoutez « ${m.label} » si vous la maîtrisez : demandée dans ${m.freq} offre${m.freq > 1 ? 's' : ''} sur ${n}.`,
       })),
-      ...checks.filter((c) => !c.ok).map((c) => ({ priority: 'moyenne', text: c.fix })),
+      ...probable.map((p) => ({
+        priority: 'moyenne',
+        text: `« ${p.label} » semble couverte par une phrase de votre CV : reprenez le terme exact de l’offre.`,
+      })),
     ]
-    const scores = { rules: r.rules, semantic: r.semantic, hybrid: r.hybrid, alpha: ALPHA }
-    cv.lastScore = r.hybrid
-    cv.history = [...(cv.history || []), { jobId: job.id, jobTitle: job.title, score: r.hybrid, at: now() }]
-    return {
-      cvId: cv.id, jobId: job.id, scores, present, missing,
-      // Needs SBERT embeddings: always empty in the mock.
-      probablyCovered: [],
-      checks, recommendations, createdAt: now(),
-    }
+    const params = { alpha: ALPHA, theta: THETA }
+    cv.lastMatchingScore = scores.hybrid
+    addHistory(cv, { type: 'matching', jobId: job.id, jobTitle: job.title, scores, params })
+    return { cvId: cv.id, jobId: job.id, offerCount: n, scores, params, present, probable, missing, recommendations, createdAt: now() }
   }],
 
   // ---------- Admin ----------
@@ -220,9 +240,27 @@ const routes = [
     db.offers = db.offers.filter((o) => o.id !== params.id)
     return null
   }],
+  ['GET', '/admin/users', (db) => db.users.map((u) => ({
+    ...publicUser(u),
+    cvCount: db.cvs.filter((c) => c.userId === u.id).length,
+    targetJobCount: db.targetJobs.filter((j) => j.userId === u.id).length,
+  }))],
+  ['DELETE', '/admin/users/:id', (db, { user, params }) => {
+    if (params.id === user.id) throw new MockError('Vous ne pouvez pas supprimer votre propre compte ici.', 400)
+    deleteUserData(db, params.id)
+    return null
+  }],
 ]
 
-function match(pattern, path) {
+function deleteUserData(db, userId) {
+  const jobOffers = db.targetJobs.filter((j) => j.userId === userId).flatMap((j) => j.offerIds)
+  db.users = db.users.filter((u) => u.id !== userId)
+  db.cvs = db.cvs.filter((c) => c.userId !== userId)
+  db.targetJobs = db.targetJobs.filter((j) => j.userId !== userId)
+  db.offers = db.offers.filter((o) => o.inCatalog || !jobOffers.includes(o.id))
+}
+
+function matchRoute(pattern, path) {
   const p = pattern.split('/')
   const a = path.split('/')
   if (p.length !== a.length) return null
@@ -239,7 +277,7 @@ export async function mockRequest(method, path, body, token) {
   const db = await load()
   for (const [m, pattern, handler] of routes) {
     if (m !== method) continue
-    const params = match(pattern, path)
+    const params = matchRoute(pattern, path)
     if (!params) continue
 
     const ctx = { body: body ?? {}, params }

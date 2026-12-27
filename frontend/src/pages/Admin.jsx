@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { useAuth } from '../context/AuthContext'
 import { Alert, Button, Card, Field, PageHeader, Spinner, useAsync } from '../components/ui'
 
 function useForm(initial) {
@@ -123,17 +124,62 @@ function CatalogTab() {
   )
 }
 
+function UsersTab() {
+  const { user: me } = useAuth()
+  const users = useAsync(() => api.listUsers(), [])
+  const [error, setError] = useState('')
+  const remove = async (u) => {
+    if (!window.confirm(`Supprimer le compte de ${u.email} ainsi que ses CV et postes cibles ?`)) return
+    setError('')
+    try {
+      await api.deleteUser(u.id)
+      users.reload()
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+  if (users.loading) return <Spinner />
+  if (users.error) return <Alert>{users.error.message}</Alert>
+  return (
+    <div className="space-y-3">
+      {error && <Alert>{error}</Alert>}
+      <Card className="overflow-x-auto p-0">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-xs text-slate-500 uppercase">
+            <tr><th className="px-4 py-2">Nom</th><th className="px-4 py-2">E-mail</th><th className="px-4 py-2">Rôle</th><th className="px-4 py-2">CV</th><th className="px-4 py-2">Postes cibles</th><th /></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {users.data.map((u) => (
+              <tr key={u.id}>
+                <td className="px-4 py-2 font-medium">{u.name}</td>
+                <td className="px-4 py-2 text-slate-600">{u.email}</td>
+                <td className="px-4 py-2 text-slate-500">{u.role === 'admin' ? 'Administrateur' : 'Candidat'}</td>
+                <td className="px-4 py-2 text-slate-500">{u.cvCount}</td>
+                <td className="px-4 py-2 text-slate-500">{u.targetJobCount}</td>
+                <td className="px-4 py-2 text-right">
+                  {u.id !== me?.id && <button onClick={() => remove(u)} className="text-red-500 hover:underline">Supprimer</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  )
+}
+
 export default function Admin() {
   const [tab, setTab] = useState('skills')
   const tabCls = (t) => `rounded-lg px-3 py-1.5 text-sm font-medium ${tab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`
   return (
     <>
-      <PageHeader title="Administration" subtitle="Référentiel de compétences bilingue et catalogue d’offres utilisé pour la recommandation." />
+      <PageHeader title="Administration" subtitle="Référentiel de compétences bilingue, catalogue d’offres utilisé pour la recommandation et comptes." />
       <div className="mb-5 inline-flex gap-1 rounded-xl bg-slate-200/70 p-1">
         <button className={tabCls('skills')} onClick={() => setTab('skills')}>Référentiel de compétences</button>
         <button className={tabCls('catalog')} onClick={() => setTab('catalog')}>Catalogue d’offres</button>
+        <button className={tabCls('users')} onClick={() => setTab('users')}>Comptes</button>
       </div>
-      {tab === 'skills' ? <SkillsTab /> : <CatalogTab />}
+      {tab === 'skills' ? <SkillsTab /> : tab === 'catalog' ? <CatalogTab /> : <UsersTab />}
     </>
   )
 }

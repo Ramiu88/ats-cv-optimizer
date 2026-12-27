@@ -1,23 +1,28 @@
+// CV ↔ target job comparison (report ch. 3 §4): coverage score with the
+// threshold θ, semantic score, hybrid score, and the three skill statuses.
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { Alert, Button, Card, Chip, PageHeader, ScoreRing, Spinner, useAsync } from '../components/ui'
+
+const fmt = (x) => String(Math.round(x * 100) / 100).replace('.', ',')
 
 export default function Comparison() {
   const { jobId, cvId } = useParams()
   const result = useAsync(() => api.compare(jobId, cvId), [jobId, cvId])
   const job = useAsync(() => api.getTargetJob(jobId), [jobId])
+  const cv = useAsync(() => api.getCv(cvId), [cvId])
 
   if (result.loading) return <Spinner label="Analyse du CV en cours…" />
   if (result.error) return <Alert>{result.error.message}</Alert>
   const r = result.data
-  const n = job.data?.offerCount
-  const alpha = r.scores.alpha ?? 0.6
+  const n = r.offerCount ?? job.data?.offerCount
+  const { alpha, theta } = r.params
 
   return (
     <>
       <PageHeader
         title={`Comparaison — ${job.data?.title ?? ''}`}
-        subtitle="Les compétences sont pondérées par leur fréquence dans les offres du poste."
+        subtitle={cv.data ? `CV : ${cv.data.title}. Les compétences sont pondérées par leur fréquence dans les ${n} offres du poste.` : undefined}
         actions={
           <>
             <Link to={`/cv/${cvId}`}><Button variant="secondary">Modifier le CV</Button></Link>
@@ -28,12 +33,15 @@ export default function Comparison() {
 
       <Card className="mb-6 flex flex-wrap items-center justify-around gap-6">
         <ScoreRing value={r.scores.hybrid} size={130} label="Score hybride" />
-        <ScoreRing value={r.scores.rules} label="Règles (couverture)" />
-        <ScoreRing value={r.scores.semantic} label="Sémantique" />
-        <p className="max-w-xs text-xs text-slate-500">
-          S = {alpha} × S<sub>règles</sub> + {Math.round((1 - alpha) * 10) / 10} × S<sub>sém</sub>. Le score par règles mesure la part
-          des compétences demandées présentes dans le CV ; le score sémantique, la proximité de sens entre les phrases du CV et celles des offres.
-        </p>
+        <ScoreRing value={r.scores.coverage} label="Couverture des compétences" />
+        <ScoreRing value={r.scores.semantic} label="Proximité sémantique" />
+        <div className="max-w-xs space-y-1 text-xs text-slate-500">
+          <p>S = {fmt(alpha)} × S<sub>comp</sub> + {fmt(1 - alpha)} × S<sub>sém</sub></p>
+          <p>
+            Couverture : chaque compétence compte pour 1 si elle figure dans le CV, pour sa similarité si elle est
+            probablement couverte (≥ θ = {fmt(theta)}), sinon 0 ; pondérée par sa fréquence dans les offres.
+          </p>
+        </div>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -44,35 +52,38 @@ export default function Comparison() {
               {r.missing.map((m) => (
                 <li key={m.skillId} className="flex items-center justify-between">
                   <Chip tone="red">{m.label}</Chip>
-                  <span className="text-slate-500">{m.freq}/{n ?? '?'} offres</span>
+                  <span className="text-slate-500">{m.freq} offre{m.freq > 1 ? 's' : ''} sur {n}</span>
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-slate-500">Aucune : toutes les compétences demandées figurent dans votre CV.</p>}
+          ) : <p className="text-sm text-slate-500">Aucune : toutes les compétences demandées sont couvertes.</p>}
         </Card>
 
         <Card>
           <h2 className="mb-3 font-semibold text-slate-900">Compétences présentes <span className="text-slate-400">({r.present.length})</span></h2>
           <div className="flex flex-wrap gap-1.5">
-            {r.present.map((p) => <Chip key={p.skillId} tone="green">{p.label} · {p.freq}/{n ?? '?'}</Chip>)}
-            {!r.present.length && <p className="text-sm text-slate-500">Aucune compétence du poste n’a été trouvée.</p>}
+            {r.present.map((p) => <Chip key={p.skillId} tone="green">{p.label} · {p.freq}/{n}</Chip>)}
+            {!r.present.length && <p className="text-sm text-slate-500">Aucune compétence du poste n’a été trouvée par les règles.</p>}
           </div>
         </Card>
 
-        {r.probablyCovered.length > 0 && (
-          <Card className="lg:col-span-2">
-            <h2 className="mb-1 font-semibold text-slate-900">Probablement couvertes</h2>
-            <p className="mb-3 text-sm text-slate-500">Repérées par le matching sémantique : reprenez le terme exact de l’offre dans votre CV.</p>
+        <Card className="lg:col-span-2">
+          <h2 className="mb-1 font-semibold text-slate-900">Probablement couvertes <span className="text-slate-400">({r.probable.length})</span></h2>
+          <p className="mb-3 text-sm text-slate-500">
+            Non trouvées telles quelles, mais une phrase de votre CV s’en approche (similarité ≥ {fmt(theta)}) :
+            reprenez le terme exact de l’offre.
+          </p>
+          {r.probable.length ? (
             <ul className="space-y-2 text-sm">
-              {r.probablyCovered.map((p) => (
-                <li key={p.skillId}>
-                  <Chip tone="amber">{p.label}</Chip>
-                  <span className="ml-2 text-slate-600 italic">« {p.segment} »</span>
+              {r.probable.map((p) => (
+                <li key={p.skillId} className="flex flex-wrap items-baseline gap-2">
+                  <Chip tone="amber">{p.label} · {fmt(p.similarity)}</Chip>
+                  <span className="text-slate-600 italic">« {p.segment} »</span>
                 </li>
               ))}
             </ul>
-          </Card>
-        )}
+          ) : <p className="text-sm text-slate-400">Aucune.</p>}
+        </Card>
 
         <Card className="lg:col-span-2">
           <h2 className="mb-3 font-semibold text-slate-900">Recommandations</h2>
@@ -86,6 +97,9 @@ export default function Comparison() {
               ))}
             </ol>
           ) : <p className="text-sm text-slate-500">Rien à signaler.</p>}
+          <p className="mt-4 text-sm text-slate-500">
+            Pensez aussi à vérifier la <Link className="text-brand-600" to={`/cv/${cvId}/lisibilite`}>lisibilité ATS</Link> de ce CV.
+          </p>
         </Card>
       </div>
     </>

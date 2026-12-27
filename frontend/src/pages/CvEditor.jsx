@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import CvPreview from '../cv/CvPreview'
+import ExportMenu from '../components/ExportMenu'
 import { TEMPLATES, blankItem } from '../cv/model'
 import { Alert, Button, Card, Field, Select, Spinner } from '../components/ui'
 
@@ -36,7 +37,6 @@ export default function CvEditor() {
   const [cv, setCv] = useState(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('saved') // saved | dirty | saving | error
-  const [exporting, setExporting] = useState(false)
   const timer = useRef(null)
   const latest = useRef(null)
 
@@ -88,18 +88,6 @@ export default function CvEditor() {
     ;[arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]
   }) : undefined
 
-  const exportPdf = async () => {
-    setExporting(true)
-    try {
-      const { downloadCvPdf } = await import('../cv/CvPdf')
-      await downloadCvPdf(cv)
-    } catch (e) {
-      setError(`Export PDF impossible : ${e.message}`)
-    } finally {
-      setExporting(false)
-    }
-  }
-
   const statusText = { saved: 'Enregistré', dirty: 'Modifications…', saving: 'Enregistrement…', error: 'Erreur d’enregistrement' }[status]
 
   return (
@@ -111,8 +99,13 @@ export default function CvEditor() {
         </Select>
         <span className={`pb-2 text-xs ${status === 'error' ? 'text-red-600' : 'text-slate-400'}`}>{statusText}</span>
         <div className="ml-auto flex gap-2">
-          <Link to={`/cv/${id}/ats`}><Button variant="secondary">Vue ATS</Button></Link>
-          <Button onClick={exportPdf} disabled={exporting}>{exporting ? 'Export…' : 'Exporter en PDF'}</Button>
+          <Link to={`/cv/${id}/historique`}><Button variant="ghost">Historique</Button></Link>
+          <Link to={`/cv/${id}/lisibilite`}><Button variant="secondary">Lisibilité ATS</Button></Link>
+          <ExportMenu
+            getCv={() => latest.current ?? cv}
+            onError={setError}
+            buttonClass="inline-flex items-center rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          />
         </div>
       </div>
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}

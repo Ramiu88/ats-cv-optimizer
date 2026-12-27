@@ -65,7 +65,7 @@ export default function TargetJob() {
       <Card className="mb-6 flex flex-wrap items-end gap-3 bg-brand-50/50">
         <div className="min-w-60 flex-1">
           <p className="font-medium text-slate-900">Comparer un CV à ce poste</p>
-          <p className="text-sm text-slate-500">Score hybride (règles + sémantique), compétences présentes et manquantes.</p>
+          <p className="text-sm text-slate-500">Score hybride (couverture + sémantique), compétences présentes, probablement couvertes et manquantes.</p>
         </div>
         {cvs.data?.length ? (
           <>

@@ -55,4 +55,11 @@ export function cvToText(c) {
   return out.filter((l) => l !== undefined && l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 
+/** Experiences and education entries that carry a readable date (criterion C5). */
+export function dateStats(c) {
+  const entries = [...c.experiences, ...c.education]
+  const dated = entries.filter((e) => /\d{4}|\d{1,2}\/\d{2}/.test(`${e.start} ${e.end}`)).length
+  return { dated, total: entries.length }
+}
+
 export { lines, range }

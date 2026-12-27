@@ -89,12 +89,6 @@ function CvDocument({ title, content: c, template }) {
   )
 }
 
-export async function downloadCvPdf(cv) {
-  const blob = await pdf(<CvDocument title={cv.title} content={cv.content} template={cv.template} />).toBlob()
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${(cv.title || 'cv').replace(/[^\w-]+/g, '_')}.pdf`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+export function cvToPdfBlob(cv) {
+  return pdf(<CvDocument title={cv.title} content={cv.content} template={cv.template} />).toBlob()
 }

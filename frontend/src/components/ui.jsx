@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const cx = (...c) => c.filter(Boolean).join(' ')
 
@@ -137,9 +137,14 @@ export function Chip({ tone = 'slate', children }) {
   return <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium', tones[tone])}>{children}</span>
 }
 
-/** Runs an async loader, exposing data / error / loading and a reload(). */
+/**
+ * Runs an async loader, exposing data / error / loading and a reload().
+ * Runs once per deps change, even under StrictMode's double effect in dev,
+ * because some loaders (comparison, readability) record an analysis.
+ */
 export function useAsync(fn, deps = []) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
+  const lastRun = useRef(null)
   const run = useCallback(fn, deps)
   const reload = useCallback(() => {
     setState((s) => ({ ...s, loading: true, error: null }))
@@ -148,6 +153,8 @@ export function useAsync(fn, deps = []) {
       .catch((error) => setState({ data: null, error, loading: false }))
   }, [run])
   useEffect(() => {
+    if (lastRun.current === reload) return
+    lastRun.current = reload
     reload()
   }, [reload])
   return { ...state, reload, setData: (data) => setState((s) => ({ ...s, data })) }

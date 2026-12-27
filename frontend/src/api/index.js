@@ -54,7 +54,10 @@ export const api = {
     form.append('file', file)
     return request('POST', '/cvs/import', form)
   },
-  getAtsView: (id) => request('GET', `/cvs/${id}/ats-view`),
+  // Runs and stores an ATS readability analysis (score /100, 6 criteria, extracted text).
+  analyzeReadability: (id) => request('POST', `/cvs/${id}/readability`),
+  getHistory: (id) => request('GET', `/cvs/${id}/history`),
+  // { catalogSize, minScore, items: [{ offer, scores, common, probable, missing, rank }] }
   getRecommendations: (id) => request('GET', `/cvs/${id}/recommendations`),
 
   // Target jobs
@@ -73,6 +76,8 @@ export const api = {
   listCatalog: () => request('GET', '/admin/offers'),
   createCatalogOffer: (data) => request('POST', '/admin/offers', data),
   deleteCatalogOffer: (id) => request('DELETE', `/admin/offers/${id}`),
+  listUsers: () => request('GET', '/admin/users'),
+  deleteUser: (id) => request('DELETE', `/admin/users/${id}`),
 }
 
 export const isMock = USE_MOCK
