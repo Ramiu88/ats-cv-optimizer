@@ -366,7 +366,7 @@ La solution proposée ne prétend pas réinventer l'analyse de CV. Son apport ti
 \textbf{Forces} & \textbf{Faiblesses} \\
 \hline
 Matching hybride : règles explicables et matching sémantique &
-Durée limitée à un semestre, en parallèle des cours \\
+Durée courte (moins de trois semaines), en parallèle des cours \\
 Correspondance des compétences entre français et anglais &
 Référentiel de compétences initial limité, centré sur l'informatique \\
 Analyse d'un poste à partir de plusieurs offres et recommandation d'offres expliquée &
@@ -393,32 +393,29 @@ Conditions d'utilisation des sites d'offres limitant toute collecte automatique 
 
 \subsection{Méthodologie de gestion du projet}
 
-Le projet suit une démarche agile inspirée de \textbf{Scrum}. Le travail est découpé en
-sprints de deux semaines ; chaque sprint commence par le choix des tâches à réaliser
-parmi le backlog et se termine par une démonstration de ce qui a été livré, puis par un
-court bilan permettant d'ajuster l'organisation du sprint suivant.
+Le projet suit une démarche itérative inspirée de l'agilité : une première version du
+frontend, reliée à une API simulée, a permis de valider les écrans ; l'API et le service
+NLP ont ensuite été développés, puis le moteur a été évalué et corrigé à partir des erreurs
+observées. Le code et le rapport sont versionnés avec \textbf{Git} et publiés sur GitHub.
 
-Le suivi quotidien des tâches s'appuie sur un tableau \textbf{Kanban} dans Trello, à
-trois colonnes : \textit{À faire}, \textit{En cours} et \textit{Terminé}. Chaque carte
-correspond à une tâche ; elle est développée sur une branche Git dédiée et intégrée à la
-branche principale par une \textit{pull request} relue par un autre membre de l'équipe.
-Ce fonctionnement rend l'avancement visible à tout moment et limite les conflits dans le
-code.
+Le suivi des tâches s'appuie sur un tableau \textbf{Kanban} dans Trello, à trois colonnes :
+\textit{À faire}, \textit{En cours} et \textit{Terminé}.
+\aremplir{confirmer l'utilisation de Trello et ajouter la capture}
 
 \captureareserver{6cm}{Tableau Kanban du projet (Trello)}{fig:kanban}
 
 \subsection{Planification du projet}
 
-Le planning prévisionnel, illustré par le diagramme de Gantt de la
-figure~\ref{fig:gantt}, comprend une phase de cadrage et d'état de l'art, une phase de
-conception, quatre sprints de développement, une phase de constitution du corpus et
-d'évaluation expérimentale, puis la rédaction du rapport et la préparation de la
-soutenance. \aremplir{ajuster les dates au calendrier officiel du PFA}
+Le planning du projet, illustré par le diagramme de Gantt de la
+figure~\ref{fig:gantt}, s'étend du 17 décembre 2026 au 4 janvier 2027. Il
+comprend le cadrage et la conception, le développement du frontend puis celui de l'API et
+du service NLP, une phase de constitution du corpus, d'évaluation expérimentale et de
+tests, puis la finalisation du rapport et la préparation de la soutenance.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figuresChapitres/gantt_planning.png}
-    \caption{Diagramme de Gantt du planning prévisionnel}
+    \caption{Diagramme de Gantt du projet}
     \label{fig:gantt}
 \end{figure}
 
@@ -433,8 +430,8 @@ les membres de l'équipe.
 \hline
 \textbf{Membre} & \textbf{Tâches principales} \\
 \hline
-Marwane Amal & \aremplir{tâches} \\
-\textcolor{red}{[Membre 2]} & \aremplir{tâches} \\
+Marwane Amal & \aremplir{tâches} \\ \hline
+\textcolor{red}{[Membre 2]} & \aremplir{tâches} \\ \hline
 \textcolor{red}{[Membre 3]} & \aremplir{tâches} \\
 \hline
 \end{tabular}
