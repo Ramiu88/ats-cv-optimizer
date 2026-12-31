@@ -5,3 +5,9 @@ node_modules/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Third-party job offer texts (links in corpus/sources.csv)
+nlp-service/evaluation/corpus/offres/*
+!nlp-service/evaluation/corpus/offres/.gitkeep
+# Overleaf upload, same content as rapport/latex
+rapport/*.zip

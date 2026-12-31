@@ -1,0 +1,29 @@
+﻿document;competences
+cv01_java_fr.docx;Java, Spring Boot, API REST, Hibernate, PostgreSQL, SQL, Maven, Git, Docker, Jenkins, UML, Tests unitaires, Microservices, Agile / Scrum, Français, Anglais, Arabe
+cv02_java_en.txt;Java, Kotlin, Spring Boot, Apache Kafka, MySQL, SQL, Redis, AWS, Docker, Kubernetes, Git, API REST, Tests unitaires, CI/CD, Agile / Scrum, Anglais, Français
+cv03_front_fr.pdf;JavaScript, TypeScript, React, Redux, Next.js, HTML, CSS, Tailwind CSS, Jest, Cypress, Git, Figma, API REST, Vue.js, Responsive design, Français, Anglais, Arabe
+cv04_fullstack_en.txt;TypeScript, JavaScript, React, Node.js, NestJS, GraphQL, API REST, MongoDB, PostgreSQL, Docker, Jest, Git, CI/CD, UX / UI design, Responsive design, HTML, CSS, Modélisation de données, Anglais, Français
+cv05_data_analyst_fr.txt;SQL, Python, Pandas, Power BI, Microsoft Excel, Statistiques, Analyse de données, Communication, Français, Anglais, Arabe
+cv06_data_engineer_en.docx;Python, SQL, Apache Spark, Airflow, Apache Kafka, BigQuery, Google Cloud, Docker, Terraform, Git, Machine learning, Data science, ETL, Modélisation de données, Analyse de données, Anglais, Français
+cv07_devops_fr.pdf;Docker, Kubernetes, Helm, Terraform, Ansible, GitLab CI, CI/CD, Jenkins, AWS, Linux, Prometheus / Grafana, Python, Bash / Shell, DevOps, Infrastructure as code, Réseaux informatiques, Français, Anglais
+cv08_network_en.txt;Cisco, BGP, OSPF, Routage et commutation, Pare-feu, VPN, Python, Ansible, Windows Server, Virtualisation, TCP/IP, Linux, Wireshark, Anglais, Français
+offre01.txt;
+offre02.txt;Java, Spring Framework, CI/CD, DevOps, Observabilité, Agents IA, Tests logiciels, Français, Anglais
+offre03.txt;Java, Spring Boot, Spring Framework, Apache Kafka, React, Redux, PostgreSQL, Elasticsearch, Golang, Docker, Kubernetes, AWS, Google Cloud, Kotlin, Angular, JavaScript, Git, CI/CD, Agile / Scrum, Microservices, TDD, Clean code, Anglais
+offre04.txt;
+offre05.txt;Java, Scala, Python, Apache Kafka, Flink, Snowflake, Airflow, Microservices, AWS, Kubernetes, Docker, GitOps, SQL, Modélisation de données, CI/CD, TDD, Datadog, OpenTelemetry, PostGIS, GeoServer
+offre06.txt;JavaScript, React, Svelte, Node.js, NestJS, Vue.js, API REST, Server-side rendering, Jest, CI/CD, GitHub Actions, Google Cloud
+offre07.txt;
+offre08.txt;
+offre09.txt;React, TypeScript, Tailwind CSS, Sass, Gestion des parties prenantes
+offre10.txt;
+offre11.txt;SQL, BigQuery, Modélisation de données, MicroStrategy, Google Sheets, Data science, Intelligence artificielle, dbt, Dataform, Git, Python, Business intelligence, Résolution de problèmes, Travail en équipe, Anglais
+offre12.txt;
+offre13.txt;Google Cloud, Dataflow, BigQuery, Dataform, Cloud Composer, Java, Spring Framework, Python, API REST, SQL, MongoDB, Power BI, CI/CD, GitHub Actions, DevOps, Agile / Scrum, Modélisation de données, Agents IA, Français, Anglais
+offre14.txt;
+offre15.txt;Python, FastAPI, API REST, PostgreSQL, Git, Agile / Scrum, AWS, Terraform, Docker, Kubernetes, Datadog, Prometheus / Grafana, NoSQL, Infrastructure as code, Communication, Anglais
+offre16.txt;Kubernetes, Docker, AWS, Google Cloud, CI/CD, Monitoring, DevOps, Agile / Scrum, Travail en équipe
+offre17.txt;
+offre18.txt;
+offre19.txt;
+offre20.txt;BGP, Routage et commutation, Pare-feu, Sécurité réseau, Réseaux informatiques, Wi-Fi, Python, Git, Infrastructure as code, CI/CD, Linux, Intelligence artificielle, Communication

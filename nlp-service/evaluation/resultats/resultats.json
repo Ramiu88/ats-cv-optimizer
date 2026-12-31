@@ -1,0 +1,738 @@
+{
+ "date": "31/12/2026",
+ "machine": "Apple M2, Darwin 25.6.0, Python 3.14.6",
+ "accord": null,
+ "annotateur_unique": "Claude (IA), à valider par l’équipe",
+ "corpus": {
+  "offres": 20,
+  "offres_fr": 10,
+  "offres_en": 10,
+  "cvs": 8,
+  "couples": 160,
+  "documents_competences": 18
+ },
+ "extraction": {
+  "scores": {
+   "CV": {
+    "P": 0.9813084112149533,
+    "R": 0.7894736842105263,
+    "F1": 0.875,
+    "VP": 105,
+    "FP": 2,
+    "FN": 28
+   },
+   "Offres d’emploi": {
+    "P": 0.897196261682243,
+    "R": 0.676056338028169,
+    "F1": 0.7710843373493975,
+    "VP": 96,
+    "FP": 11,
+    "FN": 46
+   },
+   "Ensemble": {
+    "P": 0.9392523364485982,
+    "R": 0.730909090909091,
+    "F1": 0.8220858895705522,
+    "VP": 201,
+    "FP": 13,
+    "FN": 74
+   }
+  },
+  "erreurs": [
+   {
+    "document": "cv01_java_fr.docx",
+    "en trop": [],
+    "manquées": [
+     "Agile / Scrum",
+     "Microservices",
+     "SQL"
+    ],
+    "hors référentiel": []
+   },
+   {
+    "document": "cv02_java_en.txt",
+    "en trop": [
+     "Communication"
+    ],
+    "manquées": [
+     "Agile / Scrum",
+     "CI/CD",
+     "SQL"
+    ],
+    "hors référentiel": []
+   },
+   {
+    "document": "cv03_front_fr.pdf",
+    "en trop": [],
+    "manquées": [
+     "Responsive design"
+    ],
+    "hors référentiel": []
+   },
+   {
+    "document": "cv04_fullstack_en.txt",
+    "en trop": [],
+    "manquées": [
+     "API REST",
+     "CI/CD",
+     "Modélisation de données",
+     "Responsive design"
+    ],
+    "hors référentiel": []
+   },
+   {
+    "document": "cv05_data_analyst_fr.txt",
+    "en trop": [],
+    "manquées": [
+     "Analyse de données",
+     "Communication"
+    ],
+    "hors référentiel": [
+     "statistiques"
+    ]
+   },
+   {
+    "document": "cv06_data_engineer_en.docx",
+    "en trop": [],
+    "manquées": [
+     "Analyse de données",
+     "ETL",
+     "Modélisation de données"
+    ],
+    "hors référentiel": [
+     "airflow",
+     "bigquery"
+    ]
+   },
+   {
+    "document": "cv07_devops_fr.pdf",
+    "en trop": [
+     "Git"
+    ],
+    "manquées": [
+     "CI/CD",
+     "Réseaux informatiques"
+    ],
+    "hors référentiel": [
+     "gitlab ci",
+     "helm",
+     "infrastructure as code"
+    ]
+   },
+   {
+    "document": "cv08_network_en.txt",
+    "en trop": [],
+    "manquées": [
+     "Routage et commutation"
+    ],
+    "hors référentiel": [
+     "bgp",
+     "ospf",
+     "wireshark"
+    ]
+   },
+   {
+    "document": "offre02.txt",
+    "en trop": [
+     "AWS",
+     "Google Cloud"
+    ],
+    "manquées": [
+     "Spring Framework"
+    ],
+    "hors référentiel": [
+     "agents ia",
+     "observabilite",
+     "tests logiciels"
+    ]
+   },
+   {
+    "document": "offre03.txt",
+    "en trop": [
+     "Big data",
+     "DevOps"
+    ],
+    "manquées": [
+     "Golang",
+     "Spring Framework"
+    ],
+    "hors référentiel": [
+     "clean code",
+     "tdd"
+    ]
+   },
+   {
+    "document": "offre05.txt",
+    "en trop": [],
+    "manquées": [],
+    "hors référentiel": [
+     "airflow",
+     "datadog",
+     "flink",
+     "geoserver",
+     "gitops",
+     "opentelemetry",
+     "postgis",
+     "snowflake",
+     "tdd"
+    ]
+   },
+   {
+    "document": "offre06.txt",
+    "en trop": [
+     "AWS",
+     "Git"
+    ],
+    "manquées": [],
+    "hors référentiel": [
+     "github actions",
+     "server-side rendering",
+     "svelte"
+    ]
+   },
+   {
+    "document": "offre09.txt",
+    "en trop": [
+     "Anglais"
+    ],
+    "manquées": [],
+    "hors référentiel": [
+     "gestion des parties prenantes"
+    ]
+   },
+   {
+    "document": "offre11.txt",
+    "en trop": [],
+    "manquées": [],
+    "hors référentiel": [
+     "bigquery",
+     "business intelligence",
+     "dataform",
+     "dbt",
+     "google sheets",
+     "microstrategy"
+    ]
+   },
+   {
+    "document": "offre13.txt",
+    "en trop": [
+     "AWS",
+     "Git"
+    ],
+    "manquées": [
+     "Modélisation de données",
+     "Spring Framework"
+    ],
+    "hors référentiel": [
+     "agents ia",
+     "bigquery",
+     "cloud composer",
+     "dataflow",
+     "dataform",
+     "github actions"
+    ]
+   },
+   {
+    "document": "offre15.txt",
+    "en trop": [
+     "DevOps"
+    ],
+    "manquées": [],
+    "hors référentiel": [
+     "datadog",
+     "infrastructure as code"
+    ]
+   },
+   {
+    "document": "offre16.txt",
+    "en trop": [
+     "Cybersécurité"
+    ],
+    "manquées": [],
+    "hors référentiel": [
+     "monitoring"
+    ]
+   },
+   {
+    "document": "offre20.txt",
+    "en trop": [],
+    "manquées": [
+     "Communication",
+     "Intelligence artificielle",
+     "Routage et commutation",
+     "Réseaux informatiques"
+    ],
+    "hors référentiel": [
+     "bgp",
+     "infrastructure as code",
+     "securite reseau",
+     "wi-fi"
+    ]
+   }
+  ]
+ },
+ "matching": {
+  "reglage": {
+   "alpha": 0.6,
+   "theta": 0.6,
+   "precision": 0.45,
+   "exaequo": 63,
+   "grille": [
+    {
+     "alpha": 0.0,
+     "theta": 0.5,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.5,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.5,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.55,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.55,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.55,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.6,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.6,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.6,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.65,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.65,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.65,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.7,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.7,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.7,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.75,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.75,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.75,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.0,
+     "theta": 0.8,
+     "precision5": 0.25
+    },
+    {
+     "alpha": 0.1,
+     "theta": 0.8,
+     "precision5": 0.4
+    },
+    {
+     "alpha": 0.2,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.3,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.4,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.5,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.6,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.7,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.8,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 0.9,
+     "theta": 0.8,
+     "precision5": 0.45
+    },
+    {
+     "alpha": 1.0,
+     "theta": 0.8,
+     "precision5": 0.45
+    }
+   ]
+  },
+  "cv_reglage": [
+   "cv04_fullstack_en.txt",
+   "cv05_data_analyst_fr.txt",
+   "cv07_devops_fr.pdf",
+   "cv08_network_en.txt"
+  ],
+  "cv_resultats": [
+   "cv01_java_fr.docx",
+   "cv02_java_en.txt",
+   "cv03_front_fr.pdf",
+   "cv06_data_engineer_en.docx"
+  ],
+  "methodes": {
+   "TF-IDF (référence)": {
+    "precision5": 0.5,
+    "matching_ms": 0.2346552035305649,
+    "indexation_ms": 0.45630753517062184,
+    "par_cv": {
+     "cv01_java_fr.docx": 0.6,
+     "cv02_java_en.txt": 0.4,
+     "cv03_front_fr.pdf": 0.4,
+     "cv06_data_engineer_en.docx": 0.6
+    }
+   },
+   "Règles seules": {
+    "precision5": 0.7,
+    "matching_ms": 0.016043754294514656,
+    "indexation_ms": 34.36732985677996,
+    "par_cv": {
+     "cv01_java_fr.docx": 0.8,
+     "cv02_java_en.txt": 0.8,
+     "cv03_front_fr.pdf": 0.6,
+     "cv06_data_engineer_en.docx": 0.6
+    }
+   },
+   "Sémantique seule": {
+    "precision5": 0.55,
+    "matching_ms": 3.3995270961895585,
+    "indexation_ms": 52.25002727404769,
+    "par_cv": {
+     "cv01_java_fr.docx": 0.6,
+     "cv02_java_en.txt": 0.6,
+     "cv03_front_fr.pdf": 0.2,
+     "cv06_data_engineer_en.docx": 0.8
+    }
+   },
+   "Hybride": {
+    "precision5": 0.7,
+    "matching_ms": 5.911984376143664,
+    "indexation_ms": 79.87084821520727,
+    "par_cv": {
+     "cv01_java_fr.docx": 0.6,
+     "cv02_java_en.txt": 0.8,
+     "cv03_front_fr.pdf": 0.6,
+     "cv06_data_engineer_en.docx": 0.8
+    }
+   }
+  },
+  "maximum_atteignable": 1.0,
+  "pertinentes_par_cv": {
+   "cv01_java_fr.docx": 6,
+   "cv02_java_en.txt": 6,
+   "cv03_front_fr.pdf": 5,
+   "cv04_fullstack_en.txt": 5,
+   "cv05_data_analyst_fr.txt": 3,
+   "cv06_data_engineer_en.docx": 5,
+   "cv07_devops_fr.pdf": 4,
+   "cv08_network_en.txt": 1
+  }
+ }
+}

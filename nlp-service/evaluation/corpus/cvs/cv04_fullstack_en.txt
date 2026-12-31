@@ -1,0 +1,19 @@
+Candidate 04
+Full-Stack JavaScript Developer
+Summary
+Developer comfortable from the user interface to the database, focused on simple and tested code.
+Experience
+Full-Stack Developer, software startup, 06/2024 - 12/2026
+- Developed a booking platform with React on the client and Node.js on the server.
+- Built GraphQL and REST endpoints with NestJS.
+- Modelled data in MongoDB and PostgreSQL.
+- Worked closely with designers to improve the user experience.
+- Automated builds and deployments with GitLab.
+Web Developer Intern, digital agency, 01/2023 - 06/2023
+- Built responsive pages with HTML, CSS and JavaScript.
+Education
+Bachelor's degree in Software Engineering, 2023
+Skills
+TypeScript, JavaScript, React, Node.js, NestJS, GraphQL, MongoDB, PostgreSQL, Docker, Jest
+Languages
+English, French

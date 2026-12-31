@@ -1,0 +1,20 @@
+Candidate 02
+Software Engineer - Backend
+Summary
+Backend engineer with three years of experience building reliable services for online retail.
+Experience
+Backend Engineer, e-commerce company, 01/2024 - 12/2026
+- Built and maintained order processing services in Java and Kotlin.
+- Designed event-driven communication between services using Kafka.
+- Exposed REST APIs consumed by web and mobile clients.
+- Improved database queries on MySQL and added a Redis cache.
+- Deployed services on AWS through an automated release pipeline.
+Junior Developer, consulting firm, 07/2022 - 12/2023
+- Developed features with Spring Boot and wrote unit tests with JUnit.
+- Worked with product owners in two-week iterations.
+Education
+Master's degree in Computer Science, 2022
+Skills
+Java, Kotlin, Spring Boot, Kafka, MySQL, Redis, AWS, Docker, Kubernetes, Git
+Languages
+English fluent, French native

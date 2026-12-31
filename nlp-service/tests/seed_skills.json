@@ -424,5 +424,1238 @@
   "variantsEn": [
    "french"
   ]
+ },
+ {
+  "id": "cpp",
+  "label": "C++",
+  "category": "Langage",
+  "variantsFr": [
+   "c++"
+  ],
+  "variantsEn": [
+   "c++"
+  ]
+ },
+ {
+  "id": "c",
+  "label": "Langage C",
+  "category": "Langage",
+  "variantsFr": [
+   "langage c",
+   "programmation c"
+  ],
+  "variantsEn": [
+   "c language",
+   "c programming"
+  ]
+ },
+ {
+  "id": "go",
+  "label": "Golang",
+  "category": "Langage",
+  "variantsFr": [
+   "golang"
+  ],
+  "variantsEn": [
+   "golang"
+  ]
+ },
+ {
+  "id": "rust",
+  "label": "Rust",
+  "category": "Langage",
+  "variantsFr": [
+   "rust"
+  ],
+  "variantsEn": [
+   "rust"
+  ]
+ },
+ {
+  "id": "ruby",
+  "label": "Ruby",
+  "category": "Langage",
+  "variantsFr": [
+   "ruby",
+   "ruby on rails"
+  ],
+  "variantsEn": [
+   "ruby",
+   "ruby on rails"
+  ]
+ },
+ {
+  "id": "kotlin",
+  "label": "Kotlin",
+  "category": "Langage",
+  "variantsFr": [
+   "kotlin"
+  ],
+  "variantsEn": [
+   "kotlin"
+  ]
+ },
+ {
+  "id": "swift",
+  "label": "Swift",
+  "category": "Langage",
+  "variantsFr": [
+   "swift",
+   "swiftui"
+  ],
+  "variantsEn": [
+   "swift",
+   "swiftui"
+  ]
+ },
+ {
+  "id": "scala",
+  "label": "Scala",
+  "category": "Langage",
+  "variantsFr": [
+   "scala"
+  ],
+  "variantsEn": [
+   "scala"
+  ]
+ },
+ {
+  "id": "dart",
+  "label": "Dart",
+  "category": "Langage",
+  "variantsFr": [
+   "dart"
+  ],
+  "variantsEn": [
+   "dart"
+  ]
+ },
+ {
+  "id": "matlab",
+  "label": "MATLAB",
+  "category": "Langage",
+  "variantsFr": [
+   "matlab"
+  ],
+  "variantsEn": [
+   "matlab"
+  ]
+ },
+ {
+  "id": "rlang",
+  "label": "Langage R",
+  "category": "Langage",
+  "variantsFr": [
+   "langage r",
+   "rstudio"
+  ],
+  "variantsEn": [
+   "r programming",
+   "r language",
+   "rstudio"
+  ]
+ },
+ {
+  "id": "bash",
+  "label": "Bash / Shell",
+  "category": "Langage",
+  "variantsFr": [
+   "bash",
+   "script shell",
+   "scripts shell"
+  ],
+  "variantsEn": [
+   "bash",
+   "shell scripting",
+   "shell scripts"
+  ]
+ },
+ {
+  "id": "powershell",
+  "label": "PowerShell",
+  "category": "Langage",
+  "variantsFr": [
+   "powershell"
+  ],
+  "variantsEn": [
+   "powershell"
+  ]
+ },
+ {
+  "id": "html",
+  "label": "HTML",
+  "category": "Langage",
+  "variantsFr": [
+   "html",
+   "html5"
+  ],
+  "variantsEn": [
+   "html",
+   "html5"
+  ]
+ },
+ {
+  "id": "css",
+  "label": "CSS",
+  "category": "Langage",
+  "variantsFr": [
+   "css",
+   "css3"
+  ],
+  "variantsEn": [
+   "css",
+   "css3"
+  ]
+ },
+ {
+  "id": "oracle",
+  "label": "Oracle",
+  "category": "Base de données",
+  "variantsFr": [
+   "oracle",
+   "pl/sql"
+  ],
+  "variantsEn": [
+   "oracle",
+   "pl/sql"
+  ]
+ },
+ {
+  "id": "sqlserver",
+  "label": "SQL Server",
+  "category": "Base de données",
+  "variantsFr": [
+   "sql server",
+   "t-sql"
+  ],
+  "variantsEn": [
+   "sql server",
+   "t-sql"
+  ]
+ },
+ {
+  "id": "redis",
+  "label": "Redis",
+  "category": "Base de données",
+  "variantsFr": [
+   "redis"
+  ],
+  "variantsEn": [
+   "redis"
+  ]
+ },
+ {
+  "id": "elasticsearch",
+  "label": "Elasticsearch",
+  "category": "Base de données",
+  "variantsFr": [
+   "elasticsearch",
+   "elastic search"
+  ],
+  "variantsEn": [
+   "elasticsearch",
+   "elastic search"
+  ]
+ },
+ {
+  "id": "firebase",
+  "label": "Firebase",
+  "category": "Base de données",
+  "variantsFr": [
+   "firebase",
+   "firestore"
+  ],
+  "variantsEn": [
+   "firebase",
+   "firestore"
+  ]
+ },
+ {
+  "id": "sqlite",
+  "label": "SQLite",
+  "category": "Base de données",
+  "variantsFr": [
+   "sqlite"
+  ],
+  "variantsEn": [
+   "sqlite"
+  ]
+ },
+ {
+  "id": "mariadb",
+  "label": "MariaDB",
+  "category": "Base de données",
+  "variantsFr": [
+   "mariadb"
+  ],
+  "variantsEn": [
+   "mariadb"
+  ]
+ },
+ {
+  "id": "cassandra",
+  "label": "Cassandra",
+  "category": "Base de données",
+  "variantsFr": [
+   "cassandra"
+  ],
+  "variantsEn": [
+   "cassandra"
+  ]
+ },
+ {
+  "id": "nosql",
+  "label": "NoSQL",
+  "category": "Base de données",
+  "variantsFr": [
+   "nosql"
+  ],
+  "variantsEn": [
+   "nosql"
+  ]
+ },
+ {
+  "id": "dbmodeling",
+  "label": "Modélisation de données",
+  "category": "Base de données",
+  "variantsFr": [
+   "modelisation de donnees",
+   "conception de bases de donnees",
+   "merise"
+  ],
+  "variantsEn": [
+   "data modeling",
+   "data modelling",
+   "database design"
+  ]
+ },
+ {
+  "id": "spring",
+  "label": "Spring Framework",
+  "category": "Framework",
+  "variantsFr": [
+   "spring framework",
+   "spring mvc",
+   "spring security",
+   "spring data"
+  ],
+  "variantsEn": [
+   "spring framework",
+   "spring mvc",
+   "spring security",
+   "spring data"
+  ]
+ },
+ {
+  "id": "hibernate",
+  "label": "Hibernate / JPA",
+  "category": "Framework",
+  "variantsFr": [
+   "hibernate",
+   "jpa"
+  ],
+  "variantsEn": [
+   "hibernate",
+   "jpa"
+  ]
+ },
+ {
+  "id": "vuejs",
+  "label": "Vue.js",
+  "category": "Framework",
+  "variantsFr": [
+   "vue.js",
+   "vuejs"
+  ],
+  "variantsEn": [
+   "vue.js",
+   "vuejs"
+  ]
+ },
+ {
+  "id": "nextjs",
+  "label": "Next.js",
+  "category": "Framework",
+  "variantsFr": [
+   "next.js",
+   "nextjs"
+  ],
+  "variantsEn": [
+   "next.js",
+   "nextjs"
+  ]
+ },
+ {
+  "id": "nestjs",
+  "label": "NestJS",
+  "category": "Framework",
+  "variantsFr": [
+   "nestjs",
+   "nest.js"
+  ],
+  "variantsEn": [
+   "nestjs",
+   "nest.js"
+  ]
+ },
+ {
+  "id": "redux",
+  "label": "Redux",
+  "category": "Framework",
+  "variantsFr": [
+   "redux"
+  ],
+  "variantsEn": [
+   "redux"
+  ]
+ },
+ {
+  "id": "jquery",
+  "label": "jQuery",
+  "category": "Framework",
+  "variantsFr": [
+   "jquery"
+  ],
+  "variantsEn": [
+   "jquery"
+  ]
+ },
+ {
+  "id": "bootstrap",
+  "label": "Bootstrap",
+  "category": "Framework",
+  "variantsFr": [
+   "bootstrap"
+  ],
+  "variantsEn": [
+   "bootstrap"
+  ]
+ },
+ {
+  "id": "tailwind",
+  "label": "Tailwind CSS",
+  "category": "Framework",
+  "variantsFr": [
+   "tailwind css",
+   "tailwind",
+   "tailwindcss"
+  ],
+  "variantsEn": [
+   "tailwind css",
+   "tailwind",
+   "tailwindcss"
+  ]
+ },
+ {
+  "id": "sass",
+  "label": "Sass",
+  "category": "Framework",
+  "variantsFr": [
+   "sass",
+   "scss"
+  ],
+  "variantsEn": [
+   "sass",
+   "scss"
+  ]
+ },
+ {
+  "id": "symfony",
+  "label": "Symfony",
+  "category": "Framework",
+  "variantsFr": [
+   "symfony"
+  ],
+  "variantsEn": [
+   "symfony"
+  ]
+ },
+ {
+  "id": "django",
+  "label": "Django",
+  "category": "Framework",
+  "variantsFr": [
+   "django"
+  ],
+  "variantsEn": [
+   "django"
+  ]
+ },
+ {
+  "id": "flask",
+  "label": "Flask",
+  "category": "Framework",
+  "variantsFr": [
+   "flask"
+  ],
+  "variantsEn": [
+   "flask"
+  ]
+ },
+ {
+  "id": "fastapi",
+  "label": "FastAPI",
+  "category": "Framework",
+  "variantsFr": [
+   "fastapi"
+  ],
+  "variantsEn": [
+   "fastapi"
+  ]
+ },
+ {
+  "id": "flutter",
+  "label": "Flutter",
+  "category": "Framework",
+  "variantsFr": [
+   "flutter"
+  ],
+  "variantsEn": [
+   "flutter"
+  ]
+ },
+ {
+  "id": "reactnative",
+  "label": "React Native",
+  "category": "Framework",
+  "variantsFr": [
+   "react native"
+  ],
+  "variantsEn": [
+   "react native"
+  ]
+ },
+ {
+  "id": "android",
+  "label": "Android",
+  "category": "Mobile",
+  "variantsFr": [
+   "android"
+  ],
+  "variantsEn": [
+   "android"
+  ]
+ },
+ {
+  "id": "ios",
+  "label": "iOS",
+  "category": "Mobile",
+  "variantsFr": [
+   "ios"
+  ],
+  "variantsEn": [
+   "ios"
+  ]
+ },
+ {
+  "id": "mobiledev",
+  "label": "Développement mobile",
+  "category": "Mobile",
+  "variantsFr": [
+   "developpement mobile",
+   "applications mobiles"
+  ],
+  "variantsEn": [
+   "mobile development",
+   "mobile applications",
+   "mobile apps"
+  ]
+ },
+ {
+  "id": "wordpress",
+  "label": "WordPress",
+  "category": "Outil",
+  "variantsFr": [
+   "wordpress"
+  ],
+  "variantsEn": [
+   "wordpress"
+  ]
+ },
+ {
+  "id": "graphql",
+  "label": "GraphQL",
+  "category": "Concept",
+  "variantsFr": [
+   "graphql"
+  ],
+  "variantsEn": [
+   "graphql"
+  ]
+ },
+ {
+  "id": "websocket",
+  "label": "WebSocket",
+  "category": "Concept",
+  "variantsFr": [
+   "websocket",
+   "websockets"
+  ],
+  "variantsEn": [
+   "websocket",
+   "websockets"
+  ]
+ },
+ {
+  "id": "soap",
+  "label": "SOAP",
+  "category": "Concept",
+  "variantsFr": [
+   "soap"
+  ],
+  "variantsEn": [
+   "soap"
+  ]
+ },
+ {
+  "id": "uml",
+  "label": "UML",
+  "category": "Concept",
+  "variantsFr": [
+   "uml"
+  ],
+  "variantsEn": [
+   "uml"
+  ]
+ },
+ {
+  "id": "designpatterns",
+  "label": "Design patterns",
+  "category": "Concept",
+  "variantsFr": [
+   "design patterns",
+   "patrons de conception"
+  ],
+  "variantsEn": [
+   "design patterns"
+  ]
+ },
+ {
+  "id": "mvc",
+  "label": "MVC",
+  "category": "Concept",
+  "variantsFr": [
+   "mvc"
+  ],
+  "variantsEn": [
+   "mvc"
+  ]
+ },
+ {
+  "id": "algorithms",
+  "label": "Algorithmique",
+  "category": "Concept",
+  "variantsFr": [
+   "algorithmique",
+   "structures de donnees"
+  ],
+  "variantsEn": [
+   "algorithms",
+   "data structures"
+  ]
+ },
+ {
+  "id": "auth",
+  "label": "OAuth / JWT",
+  "category": "Sécurité",
+  "variantsFr": [
+   "oauth",
+   "oauth2",
+   "jwt"
+  ],
+  "variantsEn": [
+   "oauth",
+   "oauth2",
+   "jwt"
+  ]
+ },
+ {
+  "id": "cybersecurity",
+  "label": "Cybersécurité",
+  "category": "Sécurité",
+  "variantsFr": [
+   "cybersecurite",
+   "securite informatique"
+  ],
+  "variantsEn": [
+   "cybersecurity",
+   "cyber security",
+   "information security"
+  ]
+ },
+ {
+  "id": "pentest",
+  "label": "Tests d’intrusion",
+  "category": "Sécurité",
+  "variantsFr": [
+   "test d'intrusion",
+   "tests d'intrusion",
+   "pentest"
+  ],
+  "variantsEn": [
+   "penetration testing",
+   "pentest",
+   "pentesting"
+  ]
+ },
+ {
+  "id": "firewall",
+  "label": "Pare-feu",
+  "category": "Sécurité",
+  "variantsFr": [
+   "pare-feu",
+   "firewall"
+  ],
+  "variantsEn": [
+   "firewall",
+   "firewalls"
+  ]
+ },
+ {
+  "id": "siem",
+  "label": "SIEM",
+  "category": "Sécurité",
+  "variantsFr": [
+   "siem",
+   "splunk"
+  ],
+  "variantsEn": [
+   "siem",
+   "splunk"
+  ]
+ },
+ {
+  "id": "networks",
+  "label": "Réseaux informatiques",
+  "category": "Réseau",
+  "variantsFr": [
+   "reseaux informatiques",
+   "administration reseau",
+   "tcp/ip"
+  ],
+  "variantsEn": [
+   "computer networks",
+   "computer networking",
+   "network administration",
+   "tcp/ip"
+  ]
+ },
+ {
+  "id": "cisco",
+  "label": "Cisco",
+  "category": "Réseau",
+  "variantsFr": [
+   "cisco",
+   "ccna"
+  ],
+  "variantsEn": [
+   "cisco",
+   "ccna"
+  ]
+ },
+ {
+  "id": "routing",
+  "label": "Routage et commutation",
+  "category": "Réseau",
+  "variantsFr": [
+   "routage",
+   "commutation",
+   "vlan"
+  ],
+  "variantsEn": [
+   "routing and switching",
+   "vlan"
+  ]
+ },
+ {
+  "id": "vpn",
+  "label": "VPN",
+  "category": "Réseau",
+  "variantsFr": [
+   "vpn"
+  ],
+  "variantsEn": [
+   "vpn"
+  ]
+ },
+ {
+  "id": "windowsserver",
+  "label": "Windows Server",
+  "category": "Système",
+  "variantsFr": [
+   "windows server",
+   "active directory"
+  ],
+  "variantsEn": [
+   "windows server",
+   "active directory"
+  ]
+ },
+ {
+  "id": "virtualization",
+  "label": "Virtualisation",
+  "category": "Système",
+  "variantsFr": [
+   "virtualisation",
+   "vmware",
+   "hyper-v"
+  ],
+  "variantsEn": [
+   "virtualization",
+   "vmware",
+   "hyper-v"
+  ]
+ },
+ {
+  "id": "gcp",
+  "label": "Google Cloud",
+  "category": "Cloud",
+  "variantsFr": [
+   "google cloud",
+   "gcp"
+  ],
+  "variantsEn": [
+   "google cloud",
+   "gcp"
+  ]
+ },
+ {
+  "id": "cloud",
+  "label": "Cloud computing",
+  "category": "Cloud",
+  "variantsFr": [
+   "cloud computing",
+   "informatique en nuage"
+  ],
+  "variantsEn": [
+   "cloud computing"
+  ]
+ },
+ {
+  "id": "jenkins",
+  "label": "Jenkins",
+  "category": "Outil",
+  "variantsFr": [
+   "jenkins"
+  ],
+  "variantsEn": [
+   "jenkins"
+  ]
+ },
+ {
+  "id": "terraform",
+  "label": "Terraform",
+  "category": "Outil",
+  "variantsFr": [
+   "terraform"
+  ],
+  "variantsEn": [
+   "terraform"
+  ]
+ },
+ {
+  "id": "ansible",
+  "label": "Ansible",
+  "category": "Outil",
+  "variantsFr": [
+   "ansible"
+  ],
+  "variantsEn": [
+   "ansible"
+  ]
+ },
+ {
+  "id": "nginx",
+  "label": "Nginx",
+  "category": "Outil",
+  "variantsFr": [
+   "nginx"
+  ],
+  "variantsEn": [
+   "nginx"
+  ]
+ },
+ {
+  "id": "monitoring",
+  "label": "Prometheus / Grafana",
+  "category": "Outil",
+  "variantsFr": [
+   "prometheus",
+   "grafana"
+  ],
+  "variantsEn": [
+   "prometheus",
+   "grafana"
+  ]
+ },
+ {
+  "id": "devops",
+  "label": "DevOps",
+  "category": "Méthode",
+  "variantsFr": [
+   "devops"
+  ],
+  "variantsEn": [
+   "devops"
+  ]
+ },
+ {
+  "id": "kafka",
+  "label": "Apache Kafka",
+  "category": "Outil",
+  "variantsFr": [
+   "kafka",
+   "apache kafka"
+  ],
+  "variantsEn": [
+   "kafka",
+   "apache kafka"
+  ]
+ },
+ {
+  "id": "rabbitmq",
+  "label": "RabbitMQ",
+  "category": "Outil",
+  "variantsFr": [
+   "rabbitmq"
+  ],
+  "variantsEn": [
+   "rabbitmq"
+  ]
+ },
+ {
+  "id": "maven",
+  "label": "Maven / Gradle",
+  "category": "Outil",
+  "variantsFr": [
+   "maven",
+   "gradle"
+  ],
+  "variantsEn": [
+   "maven",
+   "gradle"
+  ]
+ },
+ {
+  "id": "jira",
+  "label": "Jira",
+  "category": "Outil",
+  "variantsFr": [
+   "jira"
+  ],
+  "variantsEn": [
+   "jira"
+  ]
+ },
+ {
+  "id": "postman",
+  "label": "Postman",
+  "category": "Outil",
+  "variantsFr": [
+   "postman"
+  ],
+  "variantsEn": [
+   "postman"
+  ]
+ },
+ {
+  "id": "figma",
+  "label": "Figma",
+  "category": "Outil",
+  "variantsFr": [
+   "figma"
+  ],
+  "variantsEn": [
+   "figma"
+  ]
+ },
+ {
+  "id": "selenium",
+  "label": "Selenium",
+  "category": "Outil",
+  "variantsFr": [
+   "selenium",
+   "cypress"
+  ],
+  "variantsEn": [
+   "selenium",
+   "cypress"
+  ]
+ },
+ {
+  "id": "sonarqube",
+  "label": "SonarQube",
+  "category": "Outil",
+  "variantsFr": [
+   "sonarqube"
+  ],
+  "variantsEn": [
+   "sonarqube"
+  ]
+ },
+ {
+  "id": "uxui",
+  "label": "UX / UI design",
+  "category": "Concept",
+  "variantsFr": [
+   "ux/ui",
+   "ui/ux",
+   "ux design",
+   "ui design",
+   "experience utilisateur"
+  ],
+  "variantsEn": [
+   "ux/ui",
+   "ui/ux",
+   "ux design",
+   "ui design",
+   "user experience"
+  ]
+ },
+ {
+  "id": "responsive",
+  "label": "Responsive design",
+  "category": "Concept",
+  "variantsFr": [
+   "responsive design",
+   "design responsive"
+  ],
+  "variantsEn": [
+   "responsive design",
+   "responsive web design"
+  ]
+ },
+ {
+  "id": "machinelearning",
+  "label": "Machine learning",
+  "category": "Données / IA",
+  "variantsFr": [
+   "machine learning",
+   "apprentissage automatique"
+  ],
+  "variantsEn": [
+   "machine learning"
+  ]
+ },
+ {
+  "id": "deeplearning",
+  "label": "Deep learning",
+  "category": "Données / IA",
+  "variantsFr": [
+   "deep learning",
+   "apprentissage profond"
+  ],
+  "variantsEn": [
+   "deep learning"
+  ]
+ },
+ {
+  "id": "ai",
+  "label": "Intelligence artificielle",
+  "category": "Données / IA",
+  "variantsFr": [
+   "intelligence artificielle"
+  ],
+  "variantsEn": [
+   "artificial intelligence"
+  ]
+ },
+ {
+  "id": "nlp",
+  "label": "Traitement du langage naturel",
+  "category": "Données / IA",
+  "variantsFr": [
+   "traitement du langage naturel",
+   "nlp"
+  ],
+  "variantsEn": [
+   "natural language processing",
+   "nlp"
+  ]
+ },
+ {
+  "id": "computervision",
+  "label": "Vision par ordinateur",
+  "category": "Données / IA",
+  "variantsFr": [
+   "vision par ordinateur",
+   "opencv"
+  ],
+  "variantsEn": [
+   "computer vision",
+   "opencv"
+  ]
+ },
+ {
+  "id": "tensorflow",
+  "label": "TensorFlow",
+  "category": "Données / IA",
+  "variantsFr": [
+   "tensorflow",
+   "keras"
+  ],
+  "variantsEn": [
+   "tensorflow",
+   "keras"
+  ]
+ },
+ {
+  "id": "pytorch",
+  "label": "PyTorch",
+  "category": "Données / IA",
+  "variantsFr": [
+   "pytorch"
+  ],
+  "variantsEn": [
+   "pytorch"
+  ]
+ },
+ {
+  "id": "sklearn",
+  "label": "Scikit-learn",
+  "category": "Données / IA",
+  "variantsFr": [
+   "scikit-learn"
+  ],
+  "variantsEn": [
+   "scikit-learn"
+  ]
+ },
+ {
+  "id": "pandas",
+  "label": "Pandas / NumPy",
+  "category": "Données / IA",
+  "variantsFr": [
+   "pandas",
+   "numpy"
+  ],
+  "variantsEn": [
+   "pandas",
+   "numpy"
+  ]
+ },
+ {
+  "id": "dataanalysis",
+  "label": "Analyse de données",
+  "category": "Données / IA",
+  "variantsFr": [
+   "analyse de donnees",
+   "analyse des donnees"
+  ],
+  "variantsEn": [
+   "data analysis",
+   "data analytics"
+  ]
+ },
+ {
+  "id": "datascience",
+  "label": "Data science",
+  "category": "Données / IA",
+  "variantsFr": [
+   "data science",
+   "science des donnees"
+  ],
+  "variantsEn": [
+   "data science"
+  ]
+ },
+ {
+  "id": "bigdata",
+  "label": "Big data",
+  "category": "Données / IA",
+  "variantsFr": [
+   "big data",
+   "hadoop"
+  ],
+  "variantsEn": [
+   "big data",
+   "hadoop"
+  ]
+ },
+ {
+  "id": "spark",
+  "label": "Apache Spark",
+  "category": "Données / IA",
+  "variantsFr": [
+   "apache spark",
+   "pyspark"
+  ],
+  "variantsEn": [
+   "apache spark",
+   "pyspark"
+  ]
+ },
+ {
+  "id": "etl",
+  "label": "ETL",
+  "category": "Données / IA",
+  "variantsFr": [
+   "etl",
+   "talend"
+  ],
+  "variantsEn": [
+   "etl",
+   "talend"
+  ]
+ },
+ {
+  "id": "powerbi",
+  "label": "Power BI",
+  "category": "Données / IA",
+  "variantsFr": [
+   "power bi",
+   "powerbi"
+  ],
+  "variantsEn": [
+   "power bi",
+   "powerbi"
+  ]
+ },
+ {
+  "id": "excel",
+  "label": "Microsoft Excel",
+  "category": "Outil",
+  "variantsFr": [
+   "microsoft excel",
+   "ms excel"
+  ],
+  "variantsEn": [
+   "microsoft excel",
+   "ms excel"
+  ]
+ },
+ {
+  "id": "problemsolving",
+  "label": "Résolution de problèmes",
+  "category": "Savoir-être",
+  "variantsFr": [
+   "resolution de problemes"
+  ],
+  "variantsEn": [
+   "problem solving",
+   "problem-solving"
+  ]
+ },
+ {
+  "id": "autonomy",
+  "label": "Autonomie",
+  "category": "Savoir-être",
+  "variantsFr": [
+   "autonomie"
+  ],
+  "variantsEn": [
+   "autonomy"
+  ]
+ },
+ {
+  "id": "arabic",
+  "label": "Arabe",
+  "category": "Langue",
+  "variantsFr": [
+   "arabe"
+  ],
+  "variantsEn": [
+   "arabic"
+  ]
  }
 ]

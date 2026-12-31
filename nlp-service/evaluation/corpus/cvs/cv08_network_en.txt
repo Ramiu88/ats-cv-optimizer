@@ -1,0 +1,22 @@
+Candidate 08
+Network and Systems Engineer
+Summary
+Engineer responsible for the availability and security of company networks.
+Experience
+Network Engineer, telecom operator, 05/2023 - 12/2026
+- Configured Cisco routers and switches across thirty sites.
+- Operated BGP and OSPF routing between data centers.
+- Managed firewalls and VPN access for remote employees.
+- Automated configuration backups with Python and Ansible.
+- Diagnosed outages and led the resolution of major incidents.
+Support Technician, hospital, 09/2021 - 04/2023
+- Administered Windows Server and Active Directory accounts.
+- Maintained virtual machines on VMware.
+Education
+Bachelor's degree in Networks and Telecommunications, 2021
+Certifications
+CCNA
+Skills
+TCP/IP, BGP, OSPF, Cisco, firewalls, VPN, Linux, Python, Ansible, Wireshark
+Languages
+English, French

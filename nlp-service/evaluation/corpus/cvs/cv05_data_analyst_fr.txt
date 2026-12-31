@@ -1,0 +1,19 @@
+Candidat 05
+Analyste de données
+Profil
+Analyste rigoureux qui transforme les chiffres en décisions pour les équipes métier.
+Expérience professionnelle
+Analyste de données, enseigne de distribution, Casablanca, 10/2024 - 12/2026
+- Construction de tableaux de bord Power BI suivis par la direction commerciale.
+- Extraction et croisement de données clients en SQL.
+- Études statistiques sur la fidélité des clients avec Python et Pandas.
+- Présentation des résultats aux équipes marketing.
+- Automatisation des rapports mensuels réalisés auparavant sur tableur.
+Stage, cabinet de conseil, Rabat, 02/2024 - 07/2024
+- Mesure de l'effet des campagnes publicitaires sur les ventes.
+Formation
+Master en statistique et informatique décisionnelle, 2024
+Compétences
+SQL, Python, Pandas, Power BI, Microsoft Excel, statistiques
+Langues
+Français, anglais courant, arabe
