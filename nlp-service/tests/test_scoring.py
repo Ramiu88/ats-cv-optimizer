@@ -100,3 +100,33 @@ def test_c1_counts_undecodable_glyphs():
 @pytest.mark.parametrize("words, expected", [(150, 0.5), (300, 1), (900, 1), (1350, 0.5), (2000, 0)])
 def test_c6_length(words, expected):
     assert scoring._length_score(words) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("text, phone", [
+    ("Développeur, 09/2024 - 12/2026", None),
+    ("2020 - 2025", None),
+    ("01.09.2024 - 30.06.2025", None),
+    ("2024-09 - 2025-06", None),
+    ("06 12 34 56 78", "06 12 34 56 78"),
+    ("09/2024 - 12/2026\nTél. +212 600 000 000", "+212 600 000 000"),
+    ("0612345678 | Tanger", "0612345678"),
+])
+def test_dates_are_not_phone_numbers(text, phone):
+    assert rules.find_phone(text) == phone
+
+
+def test_headings_and_language_lists_are_not_embedded():
+    text = """Expérience professionnelle
+Compétences Expérience professionnelle
+Français, anglais
+Français : courant | Anglais : professionnel
+Docker, Kubernetes, Helm
+Data Engineer
+Rédaction de documentation en anglais"""
+    assert rules.content_segments(text) == ["Docker, Kubernetes, Helm", "Data Engineer", "Rédaction de documentation en anglais"]
+
+
+def test_language_line_does_not_cover_skills(engine):
+    ix = engine.index_text("Administration de serveurs Linux\nFrançais, anglais")
+    r = engine.match(ix, [ix], [{"skillId": "java", "freq": 1, "weight": 1.0}])
+    assert r["items"][0]["status"] == "missing"

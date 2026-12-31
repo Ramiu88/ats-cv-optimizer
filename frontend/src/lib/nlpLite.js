@@ -135,7 +135,10 @@ const SECTION_PATTERNS = {
   competences: /^\s*(competences( techniques)?|skills|technical skills)\s*:?\s*$/m,
 }
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/
-const PHONE = /(\+?\d[\d .-]{7,}\d)/
+const PHONE = /\+?\d[\d .-]{7,}\d/g
+const NUMERIC_DATE = /(?<!\d)(\d{1,2}[./-]){0,2}(19|20)\d{2}(?!\d)/g
+/** "2024 - 12/2026" looks like a phone number: 8 digits must remain without the dates. */
+const findPhone = (s) => (s.match(PHONE) ?? []).some((m) => m.replace(NUMERIC_DATE, ' ').replace(/\D/g, '').length >= 8)
 
 /** C6: 1 between 300 and 900 words, linear decay outside. */
 function lengthScore(words) {
@@ -155,7 +158,7 @@ export function readabilityScore(text, { layout = { twoColumnLineShare: 0 }, dat
   const chars = text.replace(/\s/g, '')
   const valid = chars.match(/[\p{L}\p{N}\p{P}\p{S}]/gu)?.length ?? 0
   const hasEmail = EMAIL.test(n)
-  const hasPhone = PHONE.test(n)
+  const hasPhone = findPhone(n)
   const sectionsFound = {
     experience: SECTION_PATTERNS.experience.test(n),
     formation: SECTION_PATTERNS.formation.test(n),

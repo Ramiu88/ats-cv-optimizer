@@ -132,7 +132,8 @@ class Matching:
 
 
 def indexing_times(engine, m: Matching) -> dict:
-    from app.text import detect_language, segments
+    from app.rules import content_segments
+    from app.text import detect_language
 
     texts = [m.indexes[d]["text"] for d in (*m.cvs, *m.offers)]
 
@@ -143,7 +144,7 @@ def indexing_times(engine, m: Matching) -> dict:
 
     def semantic():
         for t in texts:
-            engine.embedder.encode(segments(t))
+            engine.embedder.encode(content_segments(t))
 
     def full():
         for t in texts:

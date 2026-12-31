@@ -37,7 +37,7 @@ Corpus : 20 offres (10 FR / 10 EN), 8 CV, 160 couples annotés, 18 documents ann
 
 ## Section 5.5 – Paramètres
 
-α = 0,6 et θ = 0,60 (Précision@5 = 0,45 sur 4 CV de réglage ; 63 couple(s) à égalité, le plus proche des valeurs initiales est retenu).
+α = 0,7 et θ = 0,50 (Précision@5 = 0,50 sur 4 CV de réglage ; 1 couple(s) à égalité, le plus proche des valeurs initiales est retenu).
 
 ## Table 4.3 – Comparaison des approches
 
@@ -45,32 +45,32 @@ Mesurée sur les 4 CV qui n’ont pas servi au réglage. Précision@5 maximale a
 
 | Méthode | Précision@5 | Matching par CV (ms) | Indexation par document (ms) |
 |---|---|---|---|
-| TF-IDF (référence) | 0,50 | 0,23 | 0,46 |
-| Règles seules | 0,70 | 0,02 | 34,37 |
-| Sémantique seule | 0,55 | 3,40 | 52,25 |
-| Hybride | 0,70 | 5,91 | 79,87 |
+| TF-IDF (référence) | 0,50 | 0,25 | 0,45 |
+| Règles seules | 0,70 | 0,02 | 33,85 |
+| Sémantique seule | 0,55 | 3,31 | 48,28 |
+| Hybride | 0,75 | 5,60 | 82,92 |
 
 ### Précision@5 par CV
 
 | CV | Offres pertinentes | TF-IDF (référence) | Règles seules | Sémantique seule | Hybride |
 |---|---|---|---|---|---|
-| `cv01_java_fr.docx` | 6 | 0,60 | 0,80 | 0,60 | 0,60 |
+| `cv01_java_fr.docx` | 6 | 0,60 | 0,80 | 0,40 | 0,80 |
 | `cv02_java_en.txt` | 6 | 0,40 | 0,80 | 0,60 | 0,80 |
-| `cv03_front_fr.pdf` | 5 | 0,40 | 0,60 | 0,20 | 0,60 |
+| `cv03_front_fr.pdf` | 5 | 0,40 | 0,60 | 0,40 | 0,60 |
 | `cv06_data_engineer_en.docx` | 5 | 0,60 | 0,60 | 0,80 | 0,80 |
 
 ### Sensibilité à α et θ (CV de réglage)
 
 | α \ θ | 0,50 | 0,55 | 0,60 | 0,65 | 0,70 | 0,75 | 0,80 |
 |---|---|---|---|---|---|---|---|
-| 0,0 | 0,25 | 0,25 | 0,25 | 0,25 | 0,25 | 0,25 | 0,25 |
+| 0,0 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 |
 | 0,1 | 0,40 | 0,40 | 0,40 | 0,40 | 0,40 | 0,40 | 0,40 |
 | 0,2 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,3 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,4 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,5 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,6 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
-| 0,7 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
+| 0,7 | 0,50 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,8 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 0,9 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |
 | 1,0 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 | 0,45 |

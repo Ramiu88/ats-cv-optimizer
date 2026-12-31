@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 
-from .rules import EMAIL, PHONE, section_of
+from .rules import EMAIL, find_phone, section_of
 from .text import normalize, word_count
 
 
@@ -92,7 +92,7 @@ def readability(text: str, layout: dict | None, dates: dict | None, weights: dic
     dates = dates or {"dated": 0, "total": 0}
     n = normalize(text)
     has_email = bool(EMAIL.search(n))
-    has_phone = bool(PHONE.search(text))
+    has_phone = bool(find_phone(text))
     headings = {section_of(l) for l in text.splitlines()}
     found = {
         "experience": "experience" in headings,

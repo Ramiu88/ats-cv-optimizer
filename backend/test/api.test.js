@@ -156,6 +156,13 @@ describe('API', () => {
     assert.equal(h.body[1].params.theta, 0.6)
   })
 
+  test('a date range is not a phone number', async () => {
+    const { readabilityScore } = await import('../src/nlp/lite-engine.js')
+    const c4 = (text) => readabilityScore(text).criteria.find((c) => c.id === 'C4').score
+    assert.equal(c4('Développeur, 09/2024 - 12/2026'), 0)
+    assert.equal(c4('Développeur, 09/2024 - 12/2026, 06 12 34 56 78'), 0.5)
+  })
+
   test('recommendations from the catalog', async () => {
     const r = await request(app).get(`/api/cvs/${cvId}/recommendations`).set(auth(token))
     assert.equal(r.status, 200)

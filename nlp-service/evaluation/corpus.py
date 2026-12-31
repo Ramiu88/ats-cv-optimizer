@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from app.extraction import extract
-from app.rules import DATE, EMAIL, PHONE
+from app.rules import EMAIL, find_phone
 from app.text import normalize
 
 EXTENSIONS = {".txt", ".pdf", ".docx"}
@@ -37,7 +37,7 @@ def load_documents(folder: Path) -> dict[str, dict]:
 
 
 def personal_data(docs: dict[str, dict]) -> list[str]:
-    return [name for name, d in docs.items() if EMAIL.search(normalize(d["text"])) or PHONE.search(DATE.sub("x", d["text"]))]
+    return [name for name, d in docs.items() if EMAIL.search(normalize(d["text"])) or find_phone(d["text"])]
 
 
 def decode(data: bytes) -> str:

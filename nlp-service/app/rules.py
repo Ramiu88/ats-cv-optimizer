@@ -1,7 +1,7 @@
 """Rule-based extraction (section 3.3): sections, contact details, dates."""
 import re
 
-from .text import normalize
+from .text import normalize, segments
 
 SECTION_PATTERNS = {
     "experience": r"(experiences?( professionnelles?)?|parcours professionnel|(work |professional )?experiences?|emplois?)",
@@ -15,7 +15,21 @@ SECTION_PATTERNS = {
 }
 _HEADING = {k: re.compile(rf"^\s*{p}\s*:?\s*$") for k, p in SECTION_PATTERNS.items()}
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(?<!\d)(\+?\d[\d .()-]{7,}\d)(?!\d)")
+_PHONE = re.compile(r"(?<!\d)(\+?\d[\d .()-]{7,}\d)(?!\d)")
+_NUMERIC_DATE = re.compile(r"(?<!\d)(\d{1,2}[./-]){0,2}(19|20)\d{2}(?!\d)")
+_ANY_HEADING = "|".join(SECTION_PATTERNS.values())
+# One heading, or several merged on a line by a two-column layout.
+_HEADINGS_ONLY = re.compile(rf"^({_ANY_HEADING})(\s+({_ANY_HEADING}))*$")
+_LANGUAGES = set(
+    "francais anglais arabe espagnol allemand italien portugais chinois amazigh tamazight darija "
+    "french english arabic spanish german italian portuguese chinese berber".split()
+)
+_LANGUAGE_LEVELS = set(
+    "langue langues language languages maternelle natif native bilingue bilingual courant courante fluent "
+    "professionnel professionnelle professional operationnel intermediaire intermediate avance advanced "
+    "debutant beginner basic notions scolaire technique niveau level bon bonne good tres very "
+    "a1 a2 b1 b2 c1 c2 et and".split()
+)
 _MONTHS = (
     "janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec|"
     "jan|feb|mar|apr|may|jun|jul|aug|sep"
@@ -29,6 +43,29 @@ def section_of(line: str) -> str | None:
     if len(n.split()) > 5:
         return None
     return next((k for k, rx in _HEADING.items() if rx.match(n)), None)
+
+
+def find_phone(text: str) -> str | None:
+    """First phone number. Ranges such as "09/2024 - 12/2026" look like one but
+    have fewer than 8 digits once the dates are removed."""
+    for m in _PHONE.finditer(text or ""):
+        if len(re.sub(r"\D", "", _NUMERIC_DATE.sub(" ", m.group(0)))) >= 8:
+            return m.group(0).strip()
+    return None
+
+
+def _is_language_list(segment: str) -> bool:
+    words = set(re.findall(r"\w+", normalize(segment)))
+    return bool(words & _LANGUAGES) and words <= _LANGUAGES | _LANGUAGE_LEVELS
+
+
+def content_segments(text: str) -> list[str]:
+    """Segments to embed: section headings and language lists are left out,
+    their embeddings are close to unrelated skills."""
+    return [
+        s for s in segments(text)
+        if not _HEADINGS_ONLY.match(normalize(s).strip(" :")) and not _is_language_list(s)
+    ]
 
 
 def split_sections(text: str) -> dict[str, str]:
@@ -48,8 +85,7 @@ def split_sections(text: str) -> dict[str, str]:
 def contacts(text: str) -> dict:
     n = normalize(text)
     email = EMAIL.search(n)
-    phone = PHONE.search(text or "")
-    return {"email": email.group(0) if email else None, "phone": phone.group(0).strip() if phone else None}
+    return {"email": email.group(0) if email else None, "phone": find_phone(text)}
 
 
 def date_stats(sections: dict[str, str]) -> dict:
@@ -84,7 +120,7 @@ def parse_profile(text: str) -> dict:
     c = contacts(text)
     name = next(
         (l.strip() for l in sections.get("header", "").splitlines()
-         if l.strip() and not EMAIL.search(l) and not PHONE.search(l) and len(l.split()) <= 5),
+         if l.strip() and not EMAIL.search(l) and not find_phone(l) and len(l.split()) <= 5),
         "",
     )
     return {"fullName": name, "email": c["email"], "phone": c["phone"],

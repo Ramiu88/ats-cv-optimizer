@@ -8,7 +8,7 @@ import spacy
 from . import embeddings, rules, scoring
 from .config import settings
 from .referential import SkillRepository
-from .text import detect_language, segments, word_count
+from .text import detect_language, word_count
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ class Engine:
         text = text or ""
         lang = detect_language(text)
         doc = self.pipelines[lang](text)
-        segs = segments(text)
+        segs = rules.content_segments(text)
         sections = rules.split_sections(text)
         return {
             "text": text,

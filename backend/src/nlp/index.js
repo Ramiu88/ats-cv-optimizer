@@ -11,16 +11,19 @@ import { httpNlp } from './http.js'
 
 export const nlp = config.nlpUrl ? httpNlp(config.nlpUrl, config.nlpTimeoutMs) : liteNlp(getSkills)
 
+// Change the number when indexing changes, so stored indexes are recomputed.
+const INDEX_ENGINE = `${nlp.engine}@2`
+
 const hash = (text) => createHash('sha1').update(text).digest('hex')
 
 async function isFresh(index, text) {
   const { version } = await getSkills()
-  return !!index && index.engine === nlp.engine && index.refVersion === version && index.textHash === hash(text)
+  return !!index && index.engine === INDEX_ENGINE && index.refVersion === version && index.textHash === hash(text)
 }
 
 async function stamp(index, text) {
   const { version } = await getSkills()
-  return { ...index, engine: nlp.engine, refVersion: version, textHash: hash(text), indexedAt: new Date().toISOString() }
+  return { ...index, engine: INDEX_ENGINE, refVersion: version, textHash: hash(text), indexedAt: new Date().toISOString() }
 }
 
 /** Indexes an uploaded file (text, word positions, skills, embeddings). */
