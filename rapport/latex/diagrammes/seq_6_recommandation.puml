@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+box "Service NLP (Python / FastAPI)" #F5F8FF
+  participant "Point d'accès\nFastAPI" as NLP
+  participant "Moteur\nde score" as SCO
+end box
+database "MongoDB" as DB
+
+Candidat -> FE : Ouvre « Offres recommandées »\npour un de ses CV
+FE -> API : GET /api/cv/:id/recommandations + JWT
+API -> DB : Charge le CV et les offres du catalogue
+DB --> API : CV (compétences, plongements),\noffres (compétences, plongements calculés à l'ajout)
+alt catalogue vide
+  API --> FE : 200 OK + liste vide
+  FE --> Candidat : « Aucune offre disponible pour le moment »
+else catalogue non vide
+  API -> NLP : POST /recommander { cv, offres[] }
+  loop pour chaque offre du catalogue
+    NLP -> SCO : Score hybride CV / offre\n(tous les poids w_k = 1)
+    SCO --> NLP : S, compétences communes et manquantes
+  end
+  NLP -> NLP : Trier par score décroissant,\ngarder les 10 premières au-dessus du seuil
+  NLP --> API : Offres classées avec leur explication
+  API -> DB : Enregistre les offres recommandées (rang, score)
+  API --> FE : 200 OK + offres recommandées
+  FE --> Candidat : Affiche les offres, leur score,\nles compétences communes et manquantes
+end
+@enduml

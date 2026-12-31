@@ -1,0 +1,24 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Most companies now screen applications with applicant tracking systems (ATS), which extract
+the text of résumés, compare it with job offers and rank candidates. Qualified candidates,
+especially recent graduates, are therefore rejected because their résumé is poorly read or
+does not use the expected terms.
+
+This end-of-year project covers the design and development of a web platform that helps
+candidates adapt their résumé to these systems. The platform lets users create, import,
+edit and export résumés; group several job offers into a target position to identify the
+most requested skills; compare a résumé with this position through a hybrid score;
+estimate how well an ATS can read the résumé; and recommend job offers suited to the
+candidate's profile.
+
+The NLP engine combines rule-based extraction, built on a bilingual French--English skills
+repository, with semantic matching based on multilingual sentence embeddings. An
+experimental evaluation compares this hybrid approach with TF-IDF, rule-based and semantic
+approaches, using Precision@5, processing time and skill-extraction quality. The platform
+is built with React, Node.js/Express, a Python/FastAPI service and MongoDB, and deployed
+with Docker.
+
+\textbf{Keywords:} ATS, résumé, natural language processing (NLP), semantic matching,
+skill extraction, job recommendation.

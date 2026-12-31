@@ -1,0 +1,94 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide circle
+skinparam classAttributeIconSize 0
+
+class Utilisateur {
+  _id : ObjectId
+  nom : String
+  email : String
+  motDePasseHache : String
+  role : CANDIDAT | ADMIN
+}
+class CV {
+  _id : ObjectId
+  titre : String
+  sections : Object
+  langue : FR | EN
+  texteExtrait : String
+  miseEnPage : Object
+  competences : String[]
+  plongements : Number[][]
+  dateModification : Date
+}
+class Modele {
+  _id : ObjectId
+  nom : String
+  actif : Boolean
+}
+class PosteCible {
+  _id : ObjectId
+  intitule : String
+  dateCreation : Date
+}
+class OffreEmploi {
+  _id : ObjectId
+  intitule : String
+  texte : String
+  langue : FR | EN
+  competences : String[]
+  plongements : Number[][]
+  dansCatalogue : Boolean
+}
+class ExigencePoste {
+  frequence : Number
+  poids : Number
+}
+class Competence {
+  _id : ObjectId
+  libelle : String
+  variantesFR : String[]
+  variantesEN : String[]
+  categorie : String
+}
+class AnalyseMatching {
+  _id : ObjectId
+  scoreCouverture : Number
+  scoreSemantique : Number
+  scoreHybride : Number
+  alpha : Number
+  theta : Number
+  date : Date
+}
+class AnalyseLisibilite {
+  _id : ObjectId
+  score : Number
+  criteres : Object
+  date : Date
+}
+class Recommandation {
+  message : String
+  impact : FORT | MOYEN | FAIBLE
+}
+class OffreRecommandee {
+  scoreHybride : Number
+  rang : Number
+  competencesCommunes : String[]
+  competencesManquantes : String[]
+}
+
+Utilisateur "1" -- "0..*" CV : possède >
+Utilisateur "1" -- "0..*" PosteCible : définit >
+CV "0..*" -- "1" Modele : utilise >
+PosteCible "0..*" o-- "1..*" OffreEmploi : regroupe >
+PosteCible "1" *-- "0..*" ExigencePoste : produit >
+ExigencePoste "0..*" -- "1" Competence : concerne >
+CV "1" -- "0..*" AnalyseMatching : est comparé >
+AnalyseMatching "0..*" -- "1" PosteCible : porte sur >
+CV "1" -- "0..*" AnalyseLisibilite : est évalué >
+AnalyseMatching "1" *-- "0..*" Recommandation
+AnalyseLisibilite "1" *-- "0..*" Recommandation
+CV "1" *-- "0..*" OffreRecommandee : reçoit >
+OffreRecommandee "0..*" -- "1" OffreEmploi : désigne >
+@enduml

@@ -1,0 +1,24 @@
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+La plupart des entreprises filtrent aujourd'hui les candidatures avec des logiciels de
+suivi des candidatures (ATS), qui extraient le texte des CV, le comparent aux offres et
+classent les candidats. Des candidats qualifiés, en particulier les jeunes diplômés, sont
+ainsi écartés parce que leur CV est mal lu ou ne reprend pas les termes attendus.
+
+Ce projet de fin d'année porte sur la conception et le développement d'une plateforme web
+qui aide le candidat à adapter son CV à ces systèmes. La plateforme permet de créer,
+importer, modifier et exporter des CV ; de regrouper plusieurs offres dans un poste cible
+afin d'identifier les compétences les plus demandées ; de comparer un CV à ce poste à
+l'aide d'un score hybride ; d'estimer la lisibilité du CV par un ATS ; et de recommander
+des offres adaptées au profil du candidat.
+
+Le moteur NLP combine une extraction par règles, fondée sur un référentiel de compétences
+bilingue français--anglais, et un matching sémantique fondé sur des plongements de phrases
+multilingues. Une évaluation expérimentale compare cette approche hybride aux approches
+TF-IDF, par règles et sémantique, à l'aide de la Précision@5, du temps de traitement et de
+la qualité de l'extraction des compétences. La plateforme est développée avec React,
+Node.js/Express, un service Python/FastAPI et MongoDB, et déployée avec Docker.
+
+\textbf{Mots-clés :} ATS, CV, traitement automatique du langage naturel (NLP), matching
+sémantique, extraction de compétences, recommandation d'offres.

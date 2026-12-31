@@ -1,0 +1,453 @@
+\chapter{Contexte général et état de l'art}
+\label{chap:contexte}
+
+\section{Introduction}
+
+Ce chapitre présente le contexte général dans lequel s'inscrit ce projet : le cadre
+académique du PFA, le fonctionnement des logiciels de suivi des candidatures (ATS), la
+situation des jeunes diplômés sur le marché de l'emploi marocain et l'apport du
+traitement automatique du langage naturel (NLP) au rapprochement entre CV et offres
+d'emploi. Il formule ensuite la problématique et les objectifs du projet, puis présente
+un état de l'art en deux volets -- les outils disponibles et les approches NLP de
+matching -- qui justifie les choix retenus. Il se termine par une analyse SWOT et par la
+gestion du projet : méthodologie, planification et répartition des tâches.
+
+\section{Cadre du projet}
+
+\subsection{L'établissement}
+
+L'École Marocaine des Sciences de l'Ingénieur (EMSI) est une école d'ingénieurs privée
+présente dans plusieurs villes du Maroc. Le présent projet a été réalisé au sein du
+campus de Tanger, dans la filière Ingénierie Informatique et Réseaux (IIR).
+
+\subsection{Le Projet de Fin d'Année}
+
+Le Projet de Fin d'Année (PFA) est un projet mené en équipe durant la deuxième année du
+cycle d'ingénieur. Il permet aux étudiants d'appliquer, sur un sujet concret, l'ensemble
+des étapes d'un projet logiciel : analyse du besoin, rédaction d'un cahier des charges,
+conception, développement, tests et présentation des résultats devant un jury.
+
+\section{Contexte}
+
+\subsection{Le recrutement en ligne et les ATS}
+
+Les candidatures à un stage ou à un emploi se font aujourd'hui en très grande majorité
+en ligne. Pour gérer le volume de candidatures reçues, les entreprises utilisent un
+\textbf{logiciel de suivi des candidatures} (ATS, \textit{Applicant Tracking System}).
+Leur usage est devenu quasi systématique dans les grandes entreprises : une étude
+annuelle de Jobscan, qui analyse les sites carrières des 500 plus grandes entreprises
+américaines (classement Fortune 500), a détecté un ATS chez 97,8\,\% d'entre elles en
+2025, une proportion restée comprise entre 97\,\% et 99\,\% depuis 2018~\cite{JobscanATS}.
+
+Un ATS intervient avant toute lecture humaine du CV, en trois étapes :
+
+\begin{enumerate}
+    \item \textbf{Extraction} : le logiciel extrait le texte du fichier envoyé (PDF ou
+    DOCX) et tente de le découper en champs : coordonnées, expériences, formation,
+    compétences ;
+    \item \textbf{Comparaison} : le contenu extrait est comparé aux mots-clés et aux
+    exigences de l'offre (technologies, diplômes, langues, années d'expérience) ;
+    \item \textbf{Classement} : les candidatures sont classées ou filtrées, et le
+    recruteur consulte en priorité celles qui correspondent le mieux.
+\end{enumerate}
+
+\subsection{Des candidats qualifiés écartés par le filtrage automatique}
+
+Ce filtrage n'est pas sans conséquence pour les candidats. L'étude \textit{Hidden
+Workers: Untapped Talent}, menée par la Harvard Business School et Accenture auprès de
+plus de 2\,000 dirigeants et de 8\,000 candidats aux États-Unis, au Royaume-Uni et en
+Allemagne, montre que les systèmes de recrutement automatisés écartent des candidats
+viables dont le CV ne correspond pas exactement aux critères configurés~\cite{HBS2021}.
+Selon cette étude, 88\,\% des employeurs interrogés reconnaissent que des candidats
+qualifiés sont ainsi rejetés parce qu'ils ne correspondent pas exactement aux critères
+de recrutement~\cite{HBS2021}. Les auteurs recommandent notamment de revoir les
+descriptions de postes et de remplacer les filtres « négatifs » par des filtres
+« affirmatifs », fondés sur les compétences réelles des candidats.
+
+\subsection{La situation des jeunes diplômés au Maroc}
+
+Au Maroc, l'insertion professionnelle des jeunes et des diplômés reste difficile. Selon
+le Haut-Commissariat au Plan (HCP), le taux de chômage s'établissait en 2025 à 37,2\,\%
+chez les jeunes âgés de 15 à 24 ans et à 19,1\,\% chez les diplômés, soit les niveaux les
+plus élevés parmi les catégories de population~\cite{HCP2025}. Dans ce contexte, un
+filtrage automatique qui écarte un CV pour des raisons de forme ou de vocabulaire
+pénalise directement une population déjà fragilisée.
+
+À cette difficulté s'ajoute une particularité du marché marocain : dans les métiers
+techniques, les offres d'emploi mélangent le français et l'anglais. Une même offre peut
+demander la « maîtrise de Spring Boot », une expérience en « gestion de projet » et la
+connaissance des « méthodes Agile », tandis qu'une autre, pour un poste équivalent,
+parlera de « project management » ou de « REST APIs ». Les candidats rédigent eux aussi
+leur CV dans l'une ou l'autre langue, parfois dans un mélange des deux.
+
+\subsection{Le traitement automatique du langage appliqué au recrutement}
+
+Le traitement automatique du langage naturel (TALN, ou NLP pour \textit{Natural Language
+Processing}) regroupe les techniques qui permettent à un programme d'analyser des textes
+écrits en langue humaine~\cite{JurafskyMartin}. Appliqué au recrutement, il sert à
+extraire automatiquement les informations d'un CV ou d'une offre (compétences,
+expériences, diplômes) et à mesurer leur degré de correspondance. Deux grandes familles
+d'approches coexistent :
+
+\begin{itemize}
+    \item les approches \textbf{à base de règles}, qui reposent sur des dictionnaires,
+    des listes de compétences et des motifs écrits à la main : elles sont précises et
+    explicables, mais ne reconnaissent que ce qui a été prévu ;
+    \item les approches \textbf{statistiques et sémantiques}, qui représentent les textes
+    sous forme de vecteurs numériques et mesurent leur proximité : elles reconnaissent
+    des formulations différentes d'une même idée, mais leurs résultats sont plus
+    difficiles à expliquer.
+\end{itemize}
+
+\section{Problématique}
+
+Les constats précédents se traduisent, pour un candidat, par quatre difficultés que le
+seul fait de « bien rédiger » un CV ne suffit pas à résoudre.
+
+\paragraph{1. Il ne sait pas ce que le marché attend réellement pour un poste.}
+Une offre isolée ne reflète qu'une entreprise. Pour savoir quelles compétences sont
+vraiment demandées pour un poste de « développeur Java junior », il faudrait lire et
+comparer manuellement des dizaines d'offres. Le candidat adapte alors son CV à une offre
+à la fois, sans vision d'ensemble.
+
+\paragraph{2. Le CV et les offres n'emploient pas les mêmes mots.}
+Cet écart est d'abord \textbf{lexical} : une compétence peut être écrite sous une
+variante (« JS » au lieu de « JavaScript ») ou dans une autre langue (« gestion de
+projet » / « project management »). Il est aussi \textbf{sémantique} : une même
+expérience peut être décrite par des phrases sans aucun mot en commun, par exemple
+« conception de services web RESTful » dans le CV et « développement d'API REST » dans
+l'offre. C'est précisément ce type de non-correspondance exacte qui conduit les ATS à
+écarter des candidats qualifiés~\cite{HBS2021}.
+
+\paragraph{3. Il ne sait pas vers quelles offres se tourner.}
+Face à un grand nombre d'offres, le candidat n'a aucun moyen simple d'identifier celles
+qui correspondent le mieux à son profil, ni de comprendre pourquoi.
+
+\paragraph{4. Il ne voit pas ce que l'ATS lit réellement.}
+Une mise en page sur deux colonnes, des tableaux, des images ou des icônes peuvent
+transformer le texte extrait en une suite de mots mélangés, voire en faire disparaître
+une partie. Le candidat voit un CV soigné à l'écran, sans savoir que le logiciel en lit
+une version très différente.
+
+\medskip
+La problématique du projet peut donc se formuler ainsi :
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering\textit{Comment exploiter les techniques de NLP
+-- règles linguistiques et matching sémantique -- pour aider un candidat à aligner son
+CV sur les exigences réelles du marché, dans un contexte bilingue français/anglais, à
+identifier les offres qui lui correspondent le mieux, tout en lui montrant concrètement
+comment son CV est lu par un ATS ?}}}
+\end{center}
+
+\section{Objectifs du projet}
+
+\begin{itemize}
+    \item \textbf{Extraire l'information par des règles NLP} : détecter les sections du
+    CV, les coordonnées et les compétences à l'aide d'un référentiel bilingue de
+    compétences, de variantes et de motifs ;
+    \item \textbf{Mesurer la correspondance par matching sémantique} : représenter le CV
+    et les offres par des plongements vectoriels multilingues et mesurer leur proximité,
+    afin de reconnaître des formulations différentes d'une même compétence ;
+    \item \textbf{Analyser le marché pour un poste} : à partir de plusieurs offres
+    réunies sous un même « poste cible », identifier les compétences les plus demandées
+    et leur fréquence ;
+    \item \textbf{Recommander des offres} : classer les offres disponibles selon leur
+    correspondance avec le CV et expliquer chaque recommandation ;
+    \item \textbf{Évaluer la lisibilité ATS du CV} : calculer un score de lisibilité à
+    partir de critères explicites et afficher le texte tel qu'il est extrait du CV ;
+    \item \textbf{Évaluer l'approche expérimentalement} : comparer le matching hybride à
+    des approches de référence sur un corpus de CV et d'offres.
+\end{itemize}
+
+\section{État de l'art}
+
+L'état de l'art est mené en deux volets : les \textbf{outils} déjà disponibles pour les
+candidats, puis les \textbf{approches NLP} utilisées pour rapprocher un CV d'une offre
+d'emploi.
+
+\subsection{Outils existants}
+
+\subsubsection{Générateurs de CV en ligne}
+Les générateurs de CV produisent des documents au design soigné à partir de modèles. Ils
+privilégient toutefois l'aspect visuel -- colonnes, icônes, graphiques de niveau de
+compétence -- au détriment de la lisibilité par les ATS, et n'analysent pas le contenu au
+regard des offres.
+
+\subsubsection{Outils d'analyse de CV en ligne}
+Des services spécialisés, comme Jobscan ou Resume Worded, comparent un CV à une offre
+d'emploi et fournissent un score de correspondance accompagné de conseils. Ils
+fonctionnent généralement offre par offre -- le scanner de Jobscan, par exemple, compare
+un CV à une seule description de poste à la fois~\cite{JobscanReview} --, sont
+principalement conçus pour des CV et des offres en anglais, et réservent souvent leurs
+fonctionnalités complètes à une offre payante, la version gratuite étant limitée à
+quelques analyses par mois~\cite{JobscanPremium}.
+
+\subsubsection{Plateformes d'offres d'emploi}
+Les plateformes d'offres d'emploi et les réseaux professionnels proposent des offres
+recommandées à partir du profil du candidat. Ces recommandations ne sont cependant pas
+expliquées et ne s'accompagnent d'aucune analyse de la lisibilité du CV par un ATS.
+
+\subsubsection{Assistants conversationnels généralistes}
+Les assistants basés sur des grands modèles de langage peuvent commenter un CV ou le
+reformuler pour une offre. Leurs réponses varient toutefois d'une demande à l'autre, ne
+reposent pas sur des critères explicites et reproductibles, et ils ne lisent pas le
+fichier comme le ferait un ATS.
+
+\subsubsection{Synthèse des outils}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{4.2cm}|c|c|c|c|c|}
+\hline
+\textbf{Critère} & \makecell{\textbf{Généra-}\\\textbf{teurs}\\\textbf{de CV}} &
+\makecell{\textbf{Outils}\\\textbf{d'analyse}} & \makecell{\textbf{Plate-}\\\textbf{formes}\\\textbf{d'offres}} &
+\makecell{\textbf{Assis-}\\\textbf{tants IA}} & \makecell{\textbf{Solution}\\\textbf{proposée}} \\
+\hline
+Matching au-delà des mots-clés exacts & Non & Partiel & Partiel & Oui & Oui \\
+\hline
+Correspondance français / anglais & Non & Limité & Partiel & Partiel & Oui \\
+\hline
+Analyse de plusieurs offres pour un même poste & Non & Limité & Non & Limité & Oui \\
+\hline
+Recommandation d'offres expliquée & Non & Non & Partiel & Non & Oui \\
+\hline
+Score de lisibilité ATS et texte extrait & Non & Partiel & Non & Non & Oui \\
+\hline
+Critères explicites et reproductibles & Non & Partiel & Non & Non & Oui \\
+\hline
+\end{tabular}
+\caption{Comparaison des catégories d'outils existants avec la solution proposée}
+\label{tab:comparatif}
+\end{table}
+
+\subsection{Approches NLP pour le matching CV / offre}
+\label{sec:approches_nlp}
+
+\subsubsection{Correspondance exacte de mots-clés}
+L'approche la plus simple consiste à vérifier si chaque mot-clé de l'offre apparaît tel
+quel dans le CV. Elle est rapide et facile à expliquer, mais ne reconnaît ni les
+variantes, ni les synonymes, ni les traductions. C'est le fonctionnement de base de
+nombreux filtres d'ATS.
+
+\subsubsection{Approches à base de règles}
+Les approches à base de règles enrichissent la correspondance exacte par des
+connaissances linguistiques écrites explicitement :
+\begin{itemize}
+    \item des \textbf{dictionnaires et taxonomies de compétences}, qui associent à chaque
+    compétence ses variantes, synonymes et traductions. La classification européenne
+    ESCO, par exemple, décrit des milliers de compétences et de métiers dans de
+    nombreuses langues, dont le français et l'anglais~\cite{ESCO} ;
+    \item des \textbf{motifs} (expressions régulières) pour repérer les intitulés de
+    sections, les adresses e-mail, les numéros de téléphone ou les dates ;
+    \item des \textbf{traitements linguistiques} comme la lemmatisation, à l'aide de
+    bibliothèques telles que spaCy~\cite{spaCy}.
+\end{itemize}
+Ces approches sont précises et entièrement explicables, mais elles ne reconnaissent que
+ce qui figure dans les règles et le référentiel.
+
+\subsubsection{Modèles vectoriels statistiques (TF-IDF)}
+Le modèle TF-IDF représente chaque document par un vecteur dans lequel chaque mot reçoit
+un poids d'autant plus élevé qu'il est fréquent dans le document et rare dans l'ensemble
+du corpus~\cite{Salton1988} :
+
+\begin{equation}
+    \text{tf-idf}(t, d) = \text{tf}(t, d) \times \log \frac{N}{\text{df}(t)}
+\end{equation}
+
+où $\text{tf}(t,d)$ est le nombre d'occurrences du terme $t$ dans le document $d$, $N$
+le nombre de documents et $\text{df}(t)$ le nombre de documents contenant $t$. La
+proximité entre deux documents est ensuite mesurée par la similarité cosinus de leurs
+vecteurs :
+
+\begin{equation}
+    \cos(\vec{u}, \vec{v}) = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert \, \lVert \vec{v} \rVert}
+\end{equation}
+
+Cette approche pondère mieux les termes importants que la simple correspondance, mais
+elle reste fondée sur les mots : deux phrases de même sens écrites avec des mots
+différents restent éloignées.
+
+\subsubsection{Plongements sémantiques}
+Les plongements représentent des mots ou des phrases par des vecteurs denses appris sur
+de grands corpus, de sorte que des textes de sens proche obtiennent des vecteurs
+proches~\cite{Mikolov2013}. Les modèles de type Transformer, comme BERT~\cite{Devlin2019},
+produisent des représentations qui tiennent compte du contexte. Sentence-BERT adapte ces
+modèles pour produire directement un vecteur par phrase, comparable par similarité
+cosinus~\cite{Reimers2019}, et des versions multilingues placent des phrases de même sens
+écrites en français et en anglais dans un même espace vectoriel~\cite{Reimers2020}. Ces
+modèles reconnaissent ainsi les reformulations et les traductions, mais leur résultat
+est un score de similarité moins directement explicable qu'une liste de compétences.
+
+\subsubsection{Grands modèles de langage (LLM)}
+Les grands modèles de langage peuvent analyser un CV et une offre en langage naturel.
+Ils sont toutefois coûteux à exécuter ou à interroger, leurs réponses varient d'un appel
+à l'autre, et leurs conclusions sont difficiles à vérifier, ce qui les rend peu adaptés
+au calcul d'un score reproductible.
+
+\subsubsection{Synthèse des approches}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{3.9cm}|c|c|c|c|c|}
+\hline
+\textbf{Critère} & \makecell{\textbf{Mots-clés}\\\textbf{exacts}} &
+\makecell{\textbf{Règles}\\\textbf{+ référentiel}} & \textbf{TF-IDF} &
+\makecell{\textbf{Plonge-}\\\textbf{ments}} & \textbf{LLM} \\
+\hline
+Reconnaît variantes et synonymes & Non & Oui & Non & Oui & Oui \\
+\hline
+Reconnaît les reformulations & Non & Non & Non & Oui & Oui \\
+\hline
+Correspondance français / anglais & Non & Oui & Non & Oui & Oui \\
+\hline
+Résultat explicable & Oui & Oui & Partiel & Partiel & Non \\
+\hline
+Résultat reproductible & Oui & Oui & Oui & Oui & Non \\
+\hline
+Coût d'exécution & Faible & Faible & Faible & Modéré & Élevé \\
+\hline
+\end{tabular}
+\caption{Comparaison des approches NLP de matching CV / offre}
+\label{tab:approches}
+\end{table}
+
+\subsection{Choix de l'approche}
+
+Aucune approche ne répond seule à l'ensemble des besoins : les règles sont explicables
+mais ne reconnaissent pas les reformulations, tandis que les plongements reconnaissent le
+sens mais ne disent pas précisément quelle compétence manque. Le projet retient donc une
+\textbf{approche hybride} :
+
+\begin{itemize}
+    \item une \textbf{couche à base de règles}, appuyée sur un référentiel de compétences
+    bilingue, pour extraire les sections et les compétences et produire des explications
+    précises ;
+    \item une \textbf{couche de matching sémantique}, fondée sur un modèle de plongements
+    multilingue de type Sentence-BERT, pour reconnaître les reformulations et les
+    correspondances entre français et anglais ;
+    \item un \textbf{score hybride} combinant les deux, utilisé pour la comparaison du CV
+    à un poste cible et pour la recommandation d'offres.
+\end{itemize}
+
+Le modèle TF-IDF sert de \textbf{référence} lors de l'évaluation expérimentale, et les
+LLM ne sont envisagés que pour une fonction optionnelle de reformulation, jamais pour le
+calcul d'un score.
+
+\section{Apport du projet}
+
+La solution proposée ne prétend pas réinventer l'analyse de CV. Son apport tient à quatre
+éléments qui répondent directement aux difficultés de la problématique :
+
+\begin{enumerate}
+    \item \textbf{Un matching NLP hybride et explicable} : les règles et le référentiel
+    bilingue disent précisément quelles compétences sont présentes ou manquantes ; le
+    matching sémantique reconnaît les reformulations et les correspondances entre
+    français et anglais.
+    \item \textbf{L'analyse du marché par poste cible} : le candidat réunit plusieurs
+    offres pour un même poste ; la plateforme en déduit les compétences les plus
+    demandées et leur fréquence.
+    \item \textbf{La recommandation d'offres expliquée} : les offres sont classées selon
+    leur correspondance avec le CV, avec les compétences communes et manquantes.
+    \item \textbf{L'analyse de lisibilité ATS} : un score fondé sur des critères
+    explicites, accompagné du texte tel qu'il est extrait du fichier.
+\end{enumerate}
+
+\section{Analyse SWOT}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|p{6.3cm}|p{6.3cm}|}
+\hline
+\textbf{Forces} & \textbf{Faiblesses} \\
+\hline
+Matching hybride : règles explicables et matching sémantique &
+Durée limitée à un semestre, en parallèle des cours \\
+Correspondance des compétences entre français et anglais &
+Référentiel de compétences initial limité, centré sur l'informatique \\
+Analyse d'un poste à partir de plusieurs offres et recommandation d'offres expliquée &
+Le score reste une estimation : chaque ATS du marché a ses propres règles, non publiques \\
+Score de lisibilité ATS explicable ; outil gratuit et auto-hébergeable &
+Modèle de plongements générique, non entraîné sur des CV marocains \\
+\hline
+\textbf{Opportunités} & \textbf{Menaces} \\
+\hline
+Usage quasi systématique des ATS dans le recrutement &
+Concurrence d'outils existants disposant de plus de moyens \\
+Chômage élevé des jeunes diplômés, d'où un besoin réel d'accompagnement &
+Évolution des ATS vers des techniques d'analyse plus avancées \\
+Intégration possible au service carrière d'une école &
+Conditions d'utilisation des sites d'offres limitant toute collecte automatique \\
+\hline
+\end{tabular}
+\caption{Analyse SWOT du projet}
+\label{tab:swot}
+\end{table}
+
+\section{Gestion du projet}
+\label{sec:gestion_projet}
+
+\subsection{Méthodologie de gestion du projet}
+
+Le projet suit une démarche agile inspirée de \textbf{Scrum}. Le travail est découpé en
+sprints de deux semaines ; chaque sprint commence par le choix des tâches à réaliser
+parmi le backlog et se termine par une démonstration de ce qui a été livré, puis par un
+court bilan permettant d'ajuster l'organisation du sprint suivant.
+
+Le suivi quotidien des tâches s'appuie sur un tableau \textbf{Kanban} dans Trello, à
+trois colonnes : \textit{À faire}, \textit{En cours} et \textit{Terminé}. Chaque carte
+correspond à une tâche ; elle est développée sur une branche Git dédiée et intégrée à la
+branche principale par une \textit{pull request} relue par un autre membre de l'équipe.
+Ce fonctionnement rend l'avancement visible à tout moment et limite les conflits dans le
+code.
+
+\captureareserver{6cm}{Tableau Kanban du projet (Trello)}{fig:kanban}
+
+\subsection{Planification du projet}
+
+Le planning prévisionnel, illustré par le diagramme de Gantt de la
+figure~\ref{fig:gantt}, comprend une phase de cadrage et d'état de l'art, une phase de
+conception, quatre sprints de développement, une phase de constitution du corpus et
+d'évaluation expérimentale, puis la rédaction du rapport et la préparation de la
+soutenance. \aremplir{ajuster les dates au calendrier officiel du PFA}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuresChapitres/gantt_planning.png}
+    \caption{Diagramme de Gantt du planning prévisionnel}
+    \label{fig:gantt}
+\end{figure}
+
+\subsection{Répartition des tâches}
+
+Le tableau~\ref{tab:repartition} présente la répartition des principales tâches entre
+les membres de l'équipe.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|p{4cm}|p{8.6cm}|}
+\hline
+\textbf{Membre} & \textbf{Tâches principales} \\
+\hline
+Marwane Amal & \aremplir{tâches} \\
+\textcolor{red}{[Membre 2]} & \aremplir{tâches} \\
+\textcolor{red}{[Membre 3]} & \aremplir{tâches} \\
+\hline
+\end{tabular}
+\caption{Répartition des tâches au sein de l'équipe}
+\label{tab:repartition}
+\end{table}
+
+\section{Conclusion}
+
+Ce chapitre a posé le cadre du projet et montré, sources à l'appui, que le filtrage
+automatique des candidatures par les ATS écarte des candidats qualifiés, dans un contexte
+où les jeunes diplômés marocains peinent déjà à s'insérer. L'état de l'art a montré les
+limites des outils actuels et comparé les approches NLP de matching, ce qui justifie le
+choix d'une approche hybride combinant règles et matching sémantique. La méthodologie,
+la planification et la répartition des tâches du projet ont enfin été présentées. Le
+chapitre suivant détaille l'analyse des besoins et la conception du système.

@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam componentStyle rectangle
+left to right direction
+
+actor "Candidat /\nAdministrateur" as U
+
+node "Navigateur" {
+  [Frontend React\n(éditeur, poste cible,\nrecommandations,\nlisibilité ATS, admin)] as FE
+}
+
+node "Docker Compose" {
+  package "API applicative\n(Node.js / Express)" {
+    [Authentification\n(JWT, bcrypt)] as AUTH
+    [Gestion des CV,\npostes cibles\net catalogue] as CVM
+    [Export\n(PDF / DOCX)] as EXP
+    [Client IA\n(optionnel)] as AIC
+  }
+  package "Service NLP\n(Python / FastAPI)" {
+    [Indexation :\nextraction, prétraitement,\nrègles, plongements] as IDX
+    [Matching :\nscores et\nrecommandation] as SCO
+    [Lisibilité ATS] as LIS
+  }
+  database "MongoDB" as DB
+}
+
+cloud "API IA externe" as LLM
+
+U --> FE
+FE --> AUTH : HTTPS / JSON
+FE --> CVM
+FE --> EXP
+CVM --> IDX : HTTP interne
+CVM --> SCO
+CVM --> LIS
+AUTH --> DB : Mongoose
+CVM --> DB
+IDX --> DB : lecture du\nréférentiel
+AIC --> LLM : HTTPS
+@enduml

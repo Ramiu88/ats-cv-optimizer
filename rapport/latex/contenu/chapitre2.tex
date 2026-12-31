@@ -1,0 +1,324 @@
+\chapter{Analyse des besoins et conception}
+\label{chap:analyse_conception}
+
+\section{Introduction}
+
+Ce chapitre présente le cahier des charges qui a cadré le projet ainsi que les exigences
+fonctionnelles et non fonctionnelles retenues pour la plateforme. Il détaille ensuite la
+conception du système : le diagramme de cas d'utilisation, le diagramme d'activité du
+parcours du candidat, les diagrammes de séquence des principaux scénarios, le modèle de
+données et l'architecture générale. La conception du moteur NLP lui-même fait l'objet du
+chapitre~\ref{chap:moteur_nlp}.
+
+\section{Cahier des charges}
+
+\subsection{Acteurs}
+
+\begin{itemize}
+    \item \textbf{Candidat} : utilisateur inscrit qui crée, importe et modifie ses CV,
+    définit des postes cibles, compare ses CV, analyse leur lisibilité ATS, consulte les
+    offres recommandées et exporte ses CV ;
+    \item \textbf{Administrateur} : gère le référentiel de compétences bilingue, le
+    catalogue d'offres utilisé pour la recommandation et les comptes ;
+    \item \textbf{Service IA} (système externe, optionnel) : proposerait des reformulations
+    à la demande du candidat ; prévu dans la conception, il n'est pas intégré à la version
+    actuelle.
+\end{itemize}
+
+Le candidat et l'administrateur sont tous deux des utilisateurs authentifiés.
+
+\subsection{Livrables attendus}
+
+\begin{itemize}
+    \item Cahier des charges et dossier de conception (diagrammes UML, modélisation du
+    moteur NLP, maquettes) ;
+    \item Code source de l'application (frontend, API et service NLP), versionné sur
+    GitHub ;
+    \item Référentiel initial de compétences en français et en anglais, centré sur les
+    métiers de l'informatique, et catalogue initial d'offres ;
+    \item Corpus d'évaluation annoté et résultats de l'évaluation expérimentale ;
+    \item Application déployable avec Docker, rapport de projet et présentation de
+    soutenance.
+\end{itemize}
+
+\subsection{Contraintes}
+
+\begin{itemize}
+    \item Le projet est réalisé en équipe sur un semestre, en parallèle des
+    enseignements ;
+    \item Les offres sont collées par les utilisateurs ou ajoutées par l'administrateur :
+    la plateforme n'effectue aucune collecte automatique sur les sites d'offres, afin de
+    respecter leurs conditions d'utilisation ;
+    \item Le traitement NLP doit fonctionner sans service payant : il repose sur des
+    bibliothèques et des modèles ouverts exécutés localement ;
+    \item Chaque résultat doit pouvoir être expliqué à l'utilisateur et au jury.
+\end{itemize}
+
+\section{Exigences fonctionnelles}
+
+\subsection{Fonctionnalités essentielles}
+
+\begin{itemize}
+    \item \textbf{Gestion des comptes} : inscription, connexion et gestion du compte.
+    \item \textbf{Gestion des CV} : créer un CV par rubriques dans un modèle lisible par
+    les ATS, le modifier avec aperçu en temps réel, importer un CV existant (PDF ou DOCX)
+    et l'exporter.
+    \item \textbf{Poste cible et analyse du marché} : créer un poste cible, y ajouter
+    plusieurs offres et classer les compétences selon leur fréquence dans ces offres.
+    \item \textbf{Comparaison CV / poste cible} : calculer le score hybride et lister les
+    compétences présentes, probablement couvertes et manquantes.
+    \item \textbf{Analyse de lisibilité ATS} : calculer un score de lisibilité à partir de
+    critères explicites, proposer des recommandations et afficher le texte extrait du CV
+    (vue ATS).
+    \item \textbf{Recommandation d'offres} : classer les offres du catalogue selon leur
+    correspondance avec un CV et expliquer chaque recommandation.
+\end{itemize}
+
+\subsection{Fonctionnalités complémentaires}
+
+\begin{itemize}
+    \item \textbf{Historique} des analyses d'un CV ;
+    \item \textbf{Espace administrateur} : référentiel, catalogue d'offres et comptes ;
+    \item \textbf{Suggestions de reformulation par IA} (bonus, non réalisé dans la version actuelle).
+\end{itemize}
+
+\section{Exigences non fonctionnelles}
+
+\begin{itemize}
+    \item \textbf{Explicabilité} : chaque résultat doit être justifié par une donnée
+    visible : compétence trouvée ou manquante, fréquence dans les offres, phrase du CV la
+    plus proche d'une exigence, critère de lisibilité non satisfait.
+    \item \textbf{Reproductibilité} : à données identiques, le traitement NLP doit
+    produire les mêmes scores.
+    \item \textbf{Performance} : la comparaison d'un CV à un poste cible, ou à un
+    catalogue de quelques centaines d'offres, doit s'exécuter en quelques secondes ; le
+    temps de traitement est mesuré lors de l'évaluation expérimentale.
+    \item \textbf{Sécurité} : mots de passe hachés (bcrypt), authentification par jeton
+    JWT, service NLP accessible uniquement depuis l'API, protection contre les failles
+    courantes recensées par l'OWASP.
+    \item \textbf{Confidentialité} : un utilisateur n'accède qu'à ses propres données ;
+    le traitement NLP s'exécute localement ; aucun CV n'est envoyé à un service externe
+    sans action explicite ; le compte peut être supprimé sur demande (loi marocaine
+    09-08).
+    \item \textbf{Ergonomie et maintenabilité} : interface responsive ; chaque action est
+    accessible directement depuis le tableau de bord ; frontend, API et service NLP
+    séparés ; déploiement avec Docker.
+\end{itemize}
+
+\section{Diagramme de cas d'utilisation}
+
+La figure~\ref{fig:usecase} présente les cas d'utilisation de la plateforme. Le candidat
+et l'administrateur héritent tous deux de l'acteur \textbf{Utilisateur}, seul associé au
+cas « S'authentifier » : cette généralisation évite de relier chaque acteur à ce cas et
+supprime les croisements de lignes.
+
+\textbf{Créer un CV} et \textbf{Modifier un CV} sont distingués, car ils ne suivent pas le
+même scénario : la création part d'un formulaire vide et inclut (relation
+\texttt{«include»}) le choix d'un modèle ATS, tandis que la modification part d'un CV
+existant et pourra être étendue (relation \texttt{«extend»}) par des suggestions de
+reformulation fournies par un service d'IA, évolution prévue mais non réalisée. L'import d'un CV existant constitue un
+troisième scénario distinct, qui passe par l'extraction du texte du fichier.
+
+La création d'un poste cible inclut l'ajout d'offres, et la comparaison du CV au poste
+inclut l'analyse des exigences du poste. La consultation du texte extrait (vue ATS)
+étend l'analyse de lisibilité, et le détail de la correspondance étend la consultation
+des offres recommandées. L'administrateur gère enfin le référentiel de compétences, le
+catalogue d'offres et les comptes.
+
+\begin{figure}[htbp]
+    \centering
+    \input{figuresChapitres/use_case.tex}
+    \caption{Diagramme de cas d'utilisation de la plateforme}
+    \label{fig:usecase}
+\end{figure}
+
+\section{Diagramme d'activité : parcours du candidat}
+
+Le diagramme d'activité de la figure~\ref{fig:activite} décrit le parcours du candidat.
+Après s'être connecté, le candidat arrive sur un tableau de bord depuis lequel il choisit
+librement l'action à réaliser : gérer ses CV, créer un poste cible, comparer un CV à un
+poste, analyser la lisibilité ATS d'un CV, consulter les offres recommandées ou exporter
+un CV. Aucune action n'impose de passer par les autres : le candidat peut, par exemple,
+exporter son CV ou consulter les offres recommandées dès qu'un CV existe, sans avoir créé
+de poste cible ni lancé de comparaison. Après chaque action, il revient au tableau de
+bord, jusqu'à sa déconnexion.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuresChapitres/activite_candidat.png}
+    \caption{Diagramme d'activité : parcours du candidat}
+    \label{fig:activite}
+\end{figure}
+
+\section{Diagrammes de séquence}
+
+Les diagrammes de cette section décrivent, pour chaque scénario principal, l'enchaînement
+des échanges entre le navigateur, l'API applicative, les composants internes du service
+NLP et la base de données. Les messages sont numérotés dans l'ordre où ils se produisent,
+et les cadres \texttt{alt}, \texttt{opt} et \texttt{loop} représentent respectivement les
+alternatives (y compris les cas d'erreur), les étapes optionnelles et les répétitions.
+
+\subsection{Authentification}
+
+La figure~\ref{fig:seq_auth} décrit l'inscription et la connexion. À l'inscription, l'API
+vérifie que l'adresse e-mail n'est pas déjà utilisée, puis enregistre le mot de passe sous
+forme hachée (bcrypt). À la connexion, elle compare le mot de passe saisi au hachage
+enregistré et, s'il est correct, renvoie un jeton JWT que le frontend joint ensuite à
+chaque requête.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_1_authentification.png}
+    \caption{Diagramme de séquence : inscription et connexion}
+    \label{fig:seq_auth}
+\end{figure}
+
+\subsection{Import d'un CV}
+
+La figure~\ref{fig:seq_import} détaille l'import d'un CV existant. Le service NLP extrait
+le texte et la position des mots ; si le texte est vide ou illisible -- par exemple pour
+un PDF scanné --, le candidat en est averti, car c'est précisément ce que verrait un ATS.
+Sinon, le document est indexé : prétraitement, extraction par règles et calcul des
+plongements. Ces données sont enregistrées une seule fois et réutilisées par toutes les
+analyses ultérieures.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_2_import_cv.png}
+    \caption{Diagramme de séquence : import d'un CV}
+    \label{fig:seq_import}
+\end{figure}
+
+\subsection{Création d'un poste cible}
+
+La figure~\ref{fig:seq_poste} présente l'analyse des offres d'un poste cible. Chaque offre
+est indexée, puis le service NLP compte, pour chaque compétence $k$, le nombre d'offres
+$f_k$ qui la demandent, et en déduit son poids $w_k = f_k / N$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_3_poste_cible.png}
+    \caption{Diagramme de séquence : création et analyse d'un poste cible}
+    \label{fig:seq_poste}
+\end{figure}
+
+\subsection{Comparaison d'un CV à un poste cible}
+
+La figure~\ref{fig:seq_comparaison} détaille le calcul des scores de matching. Pour
+chaque compétence demandée, le service NLP détermine sa valeur de couverture $m_k$ : 1 si
+les règles l'ont trouvée dans le CV ; sinon, la similarité maximale $s_k$ entre la
+compétence et les phrases du CV, retenue seulement si elle atteint le seuil $\theta$
+(compétence « probablement couverte »), et 0 dans le cas contraire. Le service calcule
+ensuite le score de couverture, le score sémantique et le score hybride, définis au
+chapitre~\ref{chap:moteur_nlp}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_4_comparaison.png}
+    \caption{Diagramme de séquence : comparaison d'un CV à un poste cible}
+    \label{fig:seq_comparaison}
+\end{figure}
+
+\subsection{Analyse de la lisibilité ATS}
+
+La figure~\ref{fig:seq_lisibilite} détaille le calcul du score de lisibilité ATS. Le
+service NLP évalue successivement six critères : le texte est-il extractible, la mise en
+page est-elle sur une seule colonne, les sections standard sont-elles détectées, les
+coordonnées sont-elles présentes, les dates sont-elles lisibles et la longueur est-elle
+adaptée. Les critères liés à la mise en page sont évalués par le composant d'analyse de
+la mise en page, à partir de la position des mots ; les autres par l'extraction par
+règles. Le score est la somme pondérée des critères ; chaque critère non satisfait donne
+lieu à une recommandation, et le texte extrait est affiché au candidat (vue ATS).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_5_lisibilite.png}
+    \caption{Diagramme de séquence : calcul du score de lisibilité ATS}
+    \label{fig:seq_lisibilite}
+\end{figure}
+
+\subsection{Recommandation d'offres}
+
+La figure~\ref{fig:seq_reco} présente la recommandation d'offres. Les offres du catalogue
+ayant été indexées lors de leur ajout, il suffit de calculer le score hybride entre le CV
+et chaque offre, puis de trier les offres et de garder les dix meilleures au-dessus d'un
+seuil minimal. Le cas d'un catalogue vide est traité explicitement.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_6_recommandation.png}
+    \caption{Diagramme de séquence : recommandation d'offres}
+    \label{fig:seq_reco}
+\end{figure}
+
+\subsection{Mise à jour du référentiel de compétences}
+
+La figure~\ref{fig:seq_referentiel} montre comment l'administrateur enrichit le
+référentiel bilingue. Après vérification du rôle, la compétence et ses variantes sont
+enregistrées, puis le service NLP recharge le référentiel, de sorte que la compétence est
+reconnue dès les analyses suivantes, sans redémarrer l'application.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figuresChapitres/seq_7_referentiel.png}
+    \caption{Diagramme de séquence : mise à jour du référentiel de compétences}
+    \label{fig:seq_referentiel}
+\end{figure}
+
+\section{Modèle de données}
+
+Les données sont stockées dans MongoDB, une base orientée documents, adaptée au contenu
+d'un CV dont la structure varie d'un utilisateur à l'autre. La figure~\ref{fig:classes}
+présente les entités manipulées et leurs relations.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figuresChapitres/diagramme_classes.png}
+    \caption{Modèle de données de la plateforme}
+    \label{fig:classes}
+\end{figure}
+
+Le \textbf{CV} conserve, en plus de son contenu, les données issues de l'indexation :
+texte extrait, informations de mise en page, compétences repérées et plongements. Un
+\textbf{poste cible} regroupe des \textbf{offres d'emploi} et produit des
+\textbf{exigences}, qui associent une \textbf{compétence} du référentiel à sa fréquence
+et à son poids ; une offre peut aussi appartenir au catalogue de recommandation, d'où une
+agrégation plutôt qu'une composition. Deux types d'analyses sont enregistrés : l'\textbf{analyse
+de matching}, qui conserve les trois scores et les paramètres $\alpha$ et $\theta$
+utilisés, et l'\textbf{analyse de lisibilité}, qui conserve le score et le détail des
+critères ; chacune regroupe ses \textbf{recommandations}. Les \textbf{offres
+recommandées} conservent enfin leur score, leur rang et leur explication.
+
+\section{Architecture du système}
+
+La plateforme suit une architecture en couches, complétée par un service spécialisé pour
+le traitement du langage (figure~\ref{fig:architecture}) :
+
+\begin{itemize}
+    \item \textbf{Couche de présentation} : l'application React, exécutée dans le
+    navigateur, communique uniquement avec l'API applicative ;
+    \item \textbf{Couche applicative} : l'API Node.js/Express vérifie le jeton JWT de
+    chaque requête, applique les règles métier et orchestre les traitements ;
+    \item \textbf{Service NLP} : le service Python/FastAPI réalise l'indexation des
+    documents, le matching, la recommandation et l'analyse de lisibilité ;
+    \item \textbf{Couche de persistance} : MongoDB stocke l'ensemble des données.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuresChapitres/architecture.png}
+    \caption{Architecture générale de la plateforme}
+    \label{fig:architecture}
+\end{figure}
+
+Séparer le service NLP de l'API applicative permet à chaque partie d'utiliser le langage
+le mieux adapté à son rôle, de faire évoluer le traitement du langage -- par exemple
+changer de modèle de plongements -- sans modifier le reste de l'application, et d'isoler
+dans un conteneur dédié la mémoire nécessaire aux modèles.
+
+\section{Conclusion}
+
+Ce chapitre a présenté le cahier des charges, les exigences du projet et la conception du
+système à travers le diagramme de cas d'utilisation, le diagramme d'activité, sept
+diagrammes de séquence, le modèle de données et l'architecture. Le chapitre suivant
+détaille la conception et l'implémentation du moteur NLP, c\oe{}ur de la plateforme.

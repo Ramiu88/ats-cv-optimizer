@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+box "Service NLP (Python / FastAPI)" #F5F8FF
+  participant "Point d'accès\nFastAPI" as NLP
+  participant "Prétraitement\n(spaCy)" as PRE
+  participant "Extraction\npar règles" as RUL
+  participant "Modèle de\nplongements" as EMB
+end box
+database "MongoDB" as DB
+
+Candidat -> FE : Crée le poste cible « Développeur Java junior »\net colle N offres
+FE -> API : POST /api/postes { intitule, offres[] } + JWT
+API -> API : Vérifie le jeton JWT
+API -> NLP : POST /analyser-offres { offres[] }
+loop pour chaque offre
+  NLP -> PRE : Détecter la langue, nettoyer,\nsegmenter, lemmatiser
+  PRE --> NLP : Phrases et lemmes
+  NLP -> RUL : Repérer les compétences\n(référentiel FR / EN)
+  RUL --> NLP : Compétences de l'offre
+  NLP -> EMB : Calculer les plongements des phrases
+  EMB --> NLP : Vecteurs
+end
+NLP -> NLP : Compter, pour chaque compétence k,\nle nombre d'offres f_k qui la demandent\net calculer son poids w_k = f_k / N
+NLP --> API : Compétences classées (f_k, w_k),\ncompétences et plongements de chaque offre
+API -> DB : Enregistre le poste cible, ses offres\net ses exigences
+API --> FE : 201 Created + exigences du poste
+FE --> Candidat : Affiche les compétences demandées\n(ex. « Spring Boot : 8 offres sur 10 »)
+@enduml

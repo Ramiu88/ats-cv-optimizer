@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+box "Service NLP (Python / FastAPI)" #F5F8FF
+  participant "Point d'accès\nFastAPI" as NLP
+  participant "Extraction\ndu texte" as EXT
+  participant "Prétraitement\n(spaCy)" as PRE
+  participant "Extraction\npar règles" as RUL
+  participant "Modèle de\nplongements" as EMB
+end box
+database "MongoDB" as DB
+
+Candidat -> FE : Importe son CV (PDF ou DOCX)
+FE -> API : POST /api/cv/import (fichier) + JWT
+API -> API : Vérifie le jeton, le type et la taille du fichier
+API -> NLP : POST /indexer-document (fichier)
+NLP -> EXT : Extraire le texte et la position des mots
+EXT --> NLP : Texte brut, positions
+alt texte vide ou illisible (PDF scanné)
+  NLP --> API : 422 Texte non exploitable
+  API --> FE : Erreur
+  FE --> Candidat : « Le texte de ce fichier ne peut pas être lu :\nc'est aussi ce que verrait un ATS »
+else texte extrait
+  NLP -> PRE : Détecter la langue, nettoyer,\nsegmenter, lemmatiser
+  PRE --> NLP : Phrases et lemmes
+  NLP -> RUL : Détecter les sections, coordonnées\net compétences (référentiel FR / EN)
+  RUL --> NLP : Sections, entités, compétences
+  NLP -> EMB : Calculer un plongement par phrase
+  EMB --> NLP : Vecteurs
+  NLP --> API : Texte extrait, positions, langue,\nsections, compétences, plongements
+  API -> DB : Enregistre le CV (sections pré-remplies\net données d'indexation)
+  API --> FE : 201 Created + CV
+  FE --> Candidat : Ouvre l'éditeur pré-rempli
+end
+@enduml

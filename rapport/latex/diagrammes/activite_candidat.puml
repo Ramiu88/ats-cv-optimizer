@@ -1,0 +1,35 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam activity {
+  BackgroundColor #F5F8FF
+  BorderColor #4A6FA5
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #4A6FA5
+}
+start
+if (Possède un compte ?) then (non)
+  :S'inscrire;
+else (oui)
+endif
+:Se connecter;
+repeat
+  :Choisir une action\ndans le tableau de bord;
+  if () then ([Gérer ses CV])
+    :Créer, importer\nou modifier un CV;
+  elseif () then ([Créer un poste cible])
+    :Coller plusieurs offres;
+    :Consulter les compétences\nclassées;
+  elseif () then ([Comparer un CV\nà un poste cible])
+    :Consulter les scores\net les compétences;
+  elseif () then ([Analyser la\nlisibilité ATS])
+    :Consulter le score\nde lisibilité\net le texte extrait;
+  elseif () then ([Offres\nrecommandées])
+    :Consulter les offres\nclassées et expliquées;
+  else ([Exporter un CV])
+    :Télécharger le CV\n(PDF / DOCX);
+  endif
+repeat while (Autre action ?) is (oui) not (non)
+:Se déconnecter;
+stop
+@enduml

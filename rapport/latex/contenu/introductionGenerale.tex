@@ -1,0 +1,38 @@
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{Introduction générale}
+
+Le recrutement s'appuie de plus en plus sur des logiciels de suivi des candidatures, ou
+ATS (\textit{Applicant Tracking Systems}). Avant qu'un recruteur ne lise un CV, ces
+logiciels en extraient le texte, le comparent aux exigences de l'offre et classent les
+candidatures. Un CV dont la mise en page est mal lue, ou qui décrit les bonnes compétences
+avec d'autres mots que ceux de l'offre, peut ainsi être écarté sans avoir été lu. Les
+jeunes diplômés, qui connaissent mal ces mécanismes et postulent souvent dans un marché
+bilingue français--anglais, y sont particulièrement exposés.
+
+Les outils existants traitent généralement une partie seulement du problème : les
+générateurs de CV aident à la mise en forme, les analyseurs comparent un CV à une seule
+offre par mots-clés exacts, et les assistants d'IA générative proposent des reformulations
+difficiles à justifier. Ce projet de fin d'année vise à concevoir et développer une
+plateforme qui réunit ces besoins autour d'un moteur de traitement automatique du langage
+(NLP) explicable : extraction des compétences par règles à partir d'un référentiel
+bilingue, matching sémantique fondé sur des plongements multilingues, analyse des
+exigences de plusieurs offres regroupées dans un poste cible, estimation de la lisibilité
+du CV par un ATS et recommandation d'offres.
+
+Le rapport est organisé en quatre chapitres :
+\begin{itemize}
+    \item le \textbf{chapitre 1} présente le contexte général, la problématique, l'état
+    de l'art des outils et des approches de NLP, ainsi que la méthodologie de gestion du
+    projet, sa planification et la répartition des tâches ;
+    \item le \textbf{chapitre 2} présente l'analyse des besoins et la conception du
+    système : cas d'utilisation, parcours du candidat, diagrammes de séquence, modèle de
+    données et architecture ;
+    \item le \textbf{chapitre 3} détaille la conception et l'implémentation du moteur
+    NLP : indexation des documents, scores de matching, recommandation d'offres et score
+    de lisibilité ATS ;
+    \item le \textbf{chapitre 4} présente la réalisation de la plateforme, l'évaluation
+    expérimentale du moteur NLP et les tests.
+\end{itemize}
+
+Une conclusion générale dresse le bilan du projet et présente ses perspectives.

@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+database "MongoDB" as DB
+
+== Inscription ==
+Candidat -> FE : Saisit nom, e-mail, mot de passe
+FE -> FE : Vérifie le format des champs
+FE -> API : POST /api/auth/inscription
+API -> DB : Cherche un compte avec cet e-mail
+DB --> API : Résultat
+alt e-mail déjà utilisé
+  API --> FE : 409 Conflict
+  FE --> Candidat : « Cet e-mail est déjà utilisé »
+else e-mail libre
+  API -> API : Hache le mot de passe (bcrypt)
+  API -> DB : Crée l'utilisateur (rôle CANDIDAT)
+  API --> FE : 201 Created
+  FE --> Candidat : Compte créé, redirection vers la connexion
+end
+
+== Connexion ==
+Candidat -> FE : Saisit e-mail et mot de passe
+FE -> API : POST /api/auth/connexion
+API -> DB : Charge l'utilisateur
+DB --> API : Utilisateur (mot de passe haché)
+API -> API : Compare le mot de passe (bcrypt)
+alt identifiants incorrects
+  API --> FE : 401 Unauthorized
+  FE --> Candidat : « E-mail ou mot de passe incorrect »
+else identifiants corrects
+  API -> API : Génère un jeton JWT (id, rôle, expiration)
+  API --> FE : 200 OK + jeton JWT
+  FE -> FE : Conserve le jeton pour les requêtes suivantes
+  FE --> Candidat : Affiche le tableau de bord
+end
+@enduml

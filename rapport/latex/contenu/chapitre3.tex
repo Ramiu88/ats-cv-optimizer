@@ -1,0 +1,344 @@
+\chapter{Conception et implémentation du moteur NLP}
+\label{chap:moteur_nlp}
+
+\section{Introduction}
+
+Ce chapitre détaille le moteur NLP, c\oe{}ur de la plateforme. Il présente d'abord
+l'organisation générale du traitement, puis l'indexation des documents, les scores de
+matching -- dont le score hybride --, la recommandation d'offres et le score de
+lisibilité ATS. Il se termine par l'implémentation du service NLP.
+
+\section{Vue d'ensemble du traitement}
+
+Le traitement est organisé en deux parties, illustrées à la figure~\ref{fig:pipeline} :
+
+\begin{itemize}
+    \item l'\textbf{indexation}, réalisée une seule fois, lorsqu'un CV ou une offre est
+    enregistré : extraction du texte et de la mise en page, prétraitement, extraction
+    par règles et calcul des plongements. Les résultats sont enregistrés avec le
+    document ;
+    \item les \textbf{traitements à la demande}, indépendants les uns des autres :
+    comparaison à un poste cible, recommandation d'offres et analyse de lisibilité ATS.
+    Chacun réutilise les données d'indexation, sans repasser par les étapes précédentes.
+    L'export d'un CV ne fait appel à aucun traitement NLP.
+\end{itemize}
+
+Cette organisation permet au candidat de lancer n'importe quel traitement à tout moment,
+et rend les traitements à la demande rapides, puisque l'essentiel du calcul est fait une
+seule fois.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{figuresChapitres/pipeline_nlp.png}
+    \caption{Organisation du traitement NLP : indexation et traitements à la demande}
+    \label{fig:pipeline}
+\end{figure}
+
+\section{Indexation des documents}
+
+\subsection{Extraction du texte et de la mise en page}
+
+Le texte des fichiers PDF est extrait avec la bibliothèque pdfplumber, qui fournit aussi
+la position de chaque mot sur la page ; le texte des fichiers DOCX est extrait avec
+python-docx. Le texte brut est conservé tel quel, car c'est lui qu'affiche la vue ATS, et
+les positions des mots sont conservées pour l'analyse de la mise en page
+(section~\ref{sec:lisibilite}).
+
+\subsection{Prétraitement}
+
+\begin{enumerate}
+    \item \textbf{Détection de la langue} : la langue dominante (français ou anglais) est
+    détectée afin de choisir les ressources linguistiques adaptées.
+    \item \textbf{Normalisation} : passage en minuscules, suppression des accents et de
+    la ponctuation, en conservant les caractères utiles aux noms de technologies
+    (« C\# », « Node.js », « C++ »).
+    \item \textbf{Segmentation} : découpage en phrases, puis en mots (tokenisation).
+    \item \textbf{Lemmatisation} : chaque mot est ramené à sa forme de base
+    (« développé », « développons » $\rightarrow$ « développer ») avec les modèles
+    français et anglais de spaCy~\cite{spaCy}, et les mots vides sont retirés.
+\end{enumerate}
+
+\subsection{Extraction par règles}
+
+\subsubsection{Référentiel de compétences bilingue}
+Le référentiel associe à chaque compétence un libellé de référence, ses variantes en
+français et en anglais et une catégorie. Il peut être initialisé à partir de la
+classification ESCO~\cite{ESCO}, puis complété par l'administrateur.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{2.7cm}|p{4.2cm}|p{4.2cm}|p{1.9cm}|}
+\hline
+\textbf{Compétence} & \textbf{Variantes FR} & \textbf{Variantes EN} & \textbf{Catégorie} \\
+\hline
+JavaScript & javascript, js & javascript, js, ecmascript & Langage \\
+\hline
+Gestion de projet & gestion de projet, pilotage de projet & project management & Méthode \\
+\hline
+API REST & api rest, services web rest & rest api, restful services & Concept \\
+\hline
+Spring Boot & spring boot & spring boot & Framework \\
+\hline
+\end{tabular}
+\caption{Extrait du référentiel de compétences bilingue}
+\label{tab:referentiel}
+\end{table}
+
+\subsubsection{Règles appliquées}
+\begin{itemize}
+    \item \textbf{Repérage des compétences} : les variantes du référentiel, lemmatisées de
+    la même façon que les documents, sont recherchées avec le \textit{PhraseMatcher} de
+    spaCy. Lorsque plusieurs correspondances se chevauchent, la plus longue est retenue
+    (« gestion de projet » plutôt que « projet »).
+    \item \textbf{Détection des sections} : des motifs reconnaissent les intitulés usuels
+    en français et en anglais (« Expérience », « Formation », « Education »,
+    « Compétences », « Skills »...).
+    \item \textbf{Extraction des entités simples} : des expressions régulières repèrent
+    l'adresse e-mail, le numéro de téléphone et les dates.
+\end{itemize}
+
+À l'issue de cette étape, chaque document est associé à l'ensemble $K$ des compétences
+qu'il contient.
+
+\subsection{Représentation sémantique}
+
+Le CV et l'offre sont découpés en \textbf{segments} : une phrase ou une puce
+d'expérience. Chaque segment est transformé en un vecteur par un modèle multilingue de
+type Sentence-BERT~\cite{Reimers2019,Reimers2020}, disponible dans la bibliothèque
+sentence-transformers~\cite{SentenceTransformers}, par exemple le modèle
+\texttt{paraphrase-\allowbreak multilingual-\allowbreak MiniLM-\allowbreak L12-\allowbreak v2}.
+Ce modèle place les phrases de même sens dans un même espace vectoriel quelle que soit
+leur langue. Les vecteurs sont normalisés, de sorte que la similarité cosinus se réduit à
+un produit scalaire. On note $\vec{e}(x)$ le plongement d'un segment $x$.
+
+\section{Scores de matching}
+
+Les notations utilisées sont les suivantes : un poste cible regroupe $N$ offres ;
+$K_{\text{poste}}$ est l'ensemble des compétences extraites de ces offres ; le CV est
+découpé en segments $C = \{c_1, \dots, c_m\}$ et les offres en segments
+$O = \{o_1, \dots, o_n\}$.
+
+\subsection{Poids des compétences}
+
+Une compétence $k$ demandée par $f_k$ offres sur $N$ reçoit le poids :
+
+\begin{equation}
+    w_k = \frac{f_k}{N}
+\end{equation}
+
+Une compétence demandée par 8 offres sur 10 pèse ainsi quatre fois plus qu'une compétence
+demandée par 2 offres. Pour une offre isolée, tous les poids valent 1.
+
+\subsection{Score de couverture des compétences}
+
+Pour chaque compétence demandée $k$, on calcule d'abord sa similarité maximale avec les
+segments du CV :
+
+\begin{equation}
+    s_k = \max_{1 \le i \le m} \cos\big(\vec{e}(k), \vec{e}(c_i)\big)
+\end{equation}
+
+puis sa \textbf{valeur de couverture} $m_k$, qui combine les règles et le seuil
+$\theta$ :
+
+\begin{equation}
+    m_k =
+    \begin{cases}
+        1 & \text{si } k \text{ est trouvée par les règles dans le CV} \\
+        s_k & \text{sinon, si } s_k \ge \theta \quad \text{(compétence « probablement couverte »)} \\
+        0 & \text{sinon} \quad \text{(compétence manquante)}
+    \end{cases}
+\end{equation}
+
+Le score de couverture est la moyenne des valeurs de couverture, pondérée par le poids de
+chaque compétence :
+
+\begin{equation}
+    S_{\text{comp}} = \frac{\sum_{k \in K_{\text{poste}}} w_k \, m_k}{\sum_{k \in K_{\text{poste}}} w_k}
+\end{equation}
+
+Le seuil $\theta$ intervient donc directement dans le score : une compétence reconnue
+uniquement par le sens n'est comptée que si sa similarité atteint $\theta$, et elle n'est
+alors comptée qu'à hauteur de cette similarité, c'est-à-dire moins qu'une compétence
+trouvée explicitement par les règles. Un $\theta$ élevé rend le score plus strict, un
+$\theta$ faible plus tolérant aux reformulations.
+
+\subsection{Score sémantique}
+
+Le score sémantique mesure la proximité globale de sens entre les exigences des offres et
+le CV. Chaque segment des offres est rapproché du segment du CV qui lui ressemble le
+plus, puis les meilleures similarités sont moyennées :
+
+\begin{equation}
+    S_{\text{sém}} = \frac{1}{n} \sum_{j=1}^{n} \max_{1 \le i \le m} \cos\big(\vec{e}(o_j), \vec{e}(c_i)\big)
+\end{equation}
+
+\subsection{Score hybride}
+
+Les deux scores sont combinés :
+
+\begin{equation}
+    S = \alpha \, S_{\text{comp}} + (1 - \alpha) \, S_{\text{sém}}, \qquad 0 \le \alpha \le 1
+\end{equation}
+
+Le paramètre $\alpha$ fixe l'équilibre entre la couverture des compétences, précise et
+explicable, et la proximité de sens globale. Le score hybride dépend ainsi des deux
+paramètres : $\theta$, à travers $S_{\text{comp}}$, et $\alpha$. Leurs valeurs initiales
+($\alpha = 0{,}6$, $\theta = 0{,}6$) sont ajustées lors de l'évaluation expérimentale
+(chapitre~\ref{chap:realisation}).
+
+\subsection{Exemple de calcul}
+
+Le tableau~\ref{tab:exemple_calcul} illustre le calcul pour un poste cible de $N = 10$
+offres, avec $\theta = 0{,}6$. Les similarités indiquées sont des valeurs illustratives.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Compétence} & $f_k$ & $w_k$ & \textbf{Trouvée par les règles} & $s_k$ & $m_k$ \\
+\hline
+Java & 10 & 1,0 & Oui & -- & 1 \\
+Spring Boot & 8 & 0,8 & Oui & -- & 1 \\
+Docker & 6 & 0,6 & Non & 0,42 & 0 \\
+API REST & 5 & 0,5 & Non & 0,81 & 0,81 \\
+Angular & 2 & 0,2 & Non & 0,30 & 0 \\
+\hline
+\end{tabular}
+\caption{Exemple de calcul du score de couverture (valeurs illustratives)}
+\label{tab:exemple_calcul}
+\end{table}
+
+\begin{itemize}
+    \item $S_{\text{comp}} = (1{,}0 \times 1 + 0{,}8 \times 1 + 0{,}6 \times 0 + 0{,}5 \times
+    0{,}81 + 0{,}2 \times 0) / 3{,}1 = 2{,}205 / 3{,}1 \approx 0{,}71$ ;
+    \item avec un score sémantique $S_{\text{sém}} = 0{,}68$, le score hybride vaut
+    $S = 0{,}6 \times 0{,}71 + 0{,}4 \times 0{,}68 \approx 0{,}70$, affiché 70/100.
+\end{itemize}
+
+Le candidat voit que Docker manque (6 offres sur 10), et que « API REST » est
+probablement couverte par une phrase de son CV formulée autrement : la plateforme lui
+conseille de reprendre le terme exact de l'offre.
+
+\section{Recommandation d'offres}
+
+Les offres du catalogue sont indexées lors de leur ajout. Pour recommander des offres à
+un candidat, le moteur calcule le score hybride $S(\text{CV}, o)$ entre le CV et chaque
+offre $o$ du catalogue, avec des poids $w_k$ tous égaux à 1, puis classe les offres par
+score décroissant et retient les dix premières dont le score dépasse un seuil minimal.
+Chaque recommandation est accompagnée des compétences communes, probablement couvertes et
+manquantes, ce qui la rend explicable. Pour un catalogue de quelques centaines d'offres
+dont les plongements sont déjà calculés, ce calcul exhaustif reste rapide ; son temps
+d'exécution est mesuré lors de l'évaluation.
+
+\section{Score de lisibilité ATS}
+\label{sec:lisibilite}
+
+Le score de lisibilité estime dans quelle mesure un logiciel de suivi des candidatures
+peut lire correctement le CV. Il repose sur six critères explicites, chacun noté entre 0
+et 1 (tableau~\ref{tab:criteres_lisibilite}), combinés par une somme pondérée :
+
+\begin{equation}
+    L = 100 \times \sum_{j=1}^{6} v_j \, c_j, \qquad \sum_{j=1}^{6} v_j = 1
+\end{equation}
+
+où $c_j$ est la note du critère $j$ et $v_j$ son poids.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{3.1cm}|p{8.2cm}|c|}
+\hline
+\textbf{Critère} & \textbf{Mesure de la note $c_j$} & \textbf{Poids $v_j$} \\
+\hline
+C1. Texte extractible & Part des caractères extraits reconnus comme du texte valide ; 0 si moins de 50 mots sont extraits & 0,25 \\
+\hline
+C2. Une seule colonne & 1 moins la part des lignes dont les mots forment deux groupes distincts d'abscisses (signe d'une mise en page sur deux colonnes) & 0,25 \\
+\hline
+C3. Sections standard & Part des sections attendues reconnues : expérience, formation, compétences, coordonnées & 0,20 \\
+\hline
+C4. Coordonnées & Moyenne de deux indicateurs : adresse e-mail détectée, numéro de téléphone détecté & 0,10 \\
+\hline
+C5. Dates lisibles & Part des expériences et formations pour lesquelles une date est reconnue & 0,10 \\
+\hline
+C6. Longueur adaptée & 1 entre 300 et 900 mots (une à deux pages), puis décroissance linéaire en dehors de cet intervalle & 0,10 \\
+\hline
+\end{tabular}
+\caption{Critères du score de lisibilité ATS}
+\label{tab:criteres_lisibilite}
+\end{table}
+
+Les critères C1 et C2 reçoivent les poids les plus élevés, car un texte non extractible
+ou mélangé par une mise en page en colonnes empêche toute exploitation du CV par un ATS,
+quel que soit son contenu. Chaque critère dont la note est inférieure à 1 donne lieu à une
+recommandation (par exemple : « votre CV semble organisé sur deux colonnes : choisissez
+un modèle sur une seule colonne »), et le texte extrait est affiché à côté du CV
+original. Ce score reste une estimation : chaque ATS du marché utilise ses propres outils
+d'extraction, qui ne sont pas publics.
+
+\section{Implémentation du service NLP}
+
+\subsection{Organisation du service}
+
+Le moteur NLP est implémenté dans un service indépendant, écrit en Python et exposé sous
+forme d'API HTTP avec FastAPI~\cite{FastAPI}. Il est appelé uniquement par l'API
+applicative, sur le réseau interne de Docker. Le tableau~\ref{tab:endpoints} présente
+ses points d'accès.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{4.9cm}|p{8cm}|}
+\hline
+\textbf{Point d'accès} & \textbf{Rôle} \\
+\hline
+\texttt{POST /indexer-document} & Indexe un CV ou une offre : texte, mise en page, prétraitement, compétences, plongements \\
+\hline
+\texttt{POST /analyser-offres} & Indexe les offres d'un poste cible et calcule la fréquence et le poids de chaque compétence \\
+\hline
+\texttt{POST /comparer} & Calcule $S_{\text{comp}}$, $S_{\text{sém}}$ et $S$ entre un CV et un poste cible ou une offre \\
+\hline
+\texttt{POST /lisibilite} & Calcule le score de lisibilité ATS et ses recommandations \\
+\hline
+\texttt{POST /recommander} & Classe les offres du catalogue selon leur score hybride avec un CV \\
+\hline
+\texttt{POST /recharger-referentiel} & Recharge le référentiel après une modification par l'administrateur \\
+\hline
+\texttt{GET /sante} & Indique si le service et ses modèles sont chargés \\
+\hline
+\end{tabular}
+\caption{Points d'accès du service NLP}
+\label{tab:endpoints}
+\end{table}
+
+\subsection{Choix d'implémentation}
+
+\begin{itemize}
+    \item Les modèles spaCy et le modèle de plongements sont chargés une seule fois, au
+    démarrage du service, et non à chaque requête.
+    \item Les plongements et les compétences sont calculés lors de l'indexation et
+    enregistrés dans MongoDB avec leur document ; ils ne sont recalculés que lorsque le
+    texte change.
+    \item Les paramètres $\alpha$, $\theta$, le seuil de recommandation et les poids
+    $v_j$ du score de lisibilité sont regroupés dans la configuration du service, ce qui
+    permet de les ajuster sans modifier le code ; leurs valeurs sont enregistrées avec
+    chaque analyse.
+    \item Le référentiel de compétences est lu dans MongoDB au démarrage et rechargé à la
+    demande de l'API lorsqu'il est modifié.
+\end{itemize}
+
+\section{Conclusion}
+
+Ce chapitre a détaillé le moteur NLP : une indexation réalisée une seule fois par
+document, puis des traitements à la demande indépendants. Le score de couverture intègre
+le seuil $\theta$ à travers la valeur de couverture de chaque compétence, et se combine
+au score sémantique dans le score hybride, utilisé pour la comparaison à un poste cible
+et pour la recommandation d'offres. Le score de lisibilité ATS repose sur six critères
+explicites. Le chapitre suivant présente la réalisation de la plateforme et son
+évaluation expérimentale.

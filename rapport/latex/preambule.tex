@@ -1,0 +1,72 @@
+%------------ Debut Packages ----------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{xcolor} % pour ajouter de la couleur (si besoin)
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{tablefootnote}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{pdfpages}
+\usepackage{lipsum}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{url}
+
+\lstdefinelanguage{Shell}{
+  keywords={docker, npm, node, git, python},
+  sensitive=true,
+  comment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]'
+}
+
+\lstset{
+  language=Shell,
+  basicstyle=\ttfamily\small,
+  numbers=none,
+  backgroundcolor=\color{gray!10},
+  showspaces=false,
+  showstringspaces=false,
+  frame=single,
+  breaklines=true,
+  captionpos=b,
+  keywordstyle=\color{blue}\bfseries,
+  stringstyle=\color{teal},
+  commentstyle=\color{gray}
+}
+
+% Pour personnaliser les entêtes et pieds de pages
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername \ \thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\renewcommand{\thesection}{\arabic{section}}
+
+% --- Paquets supplémentaires ---
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% --- Éléments encore à compléter (texte en rouge, facile à repérer) ---
+\newcommand{\aremplir}[1]{\textcolor{red}{\textit{[À compléter : #1]}}}
+\newcommand{\vide}{\textcolor{red}{[à compléter]}}
+
+% --- Emplacement réservé pour une capture d'écran pas encore disponible ---
+\newcommand{\captureareserver}[3]{%
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox[c][#1][c]{0.9\textwidth}{\centering\textcolor{gray}{\textit{Capture d'écran à insérer}}}}
+    \caption{#2}
+    \label{#3}
+\end{figure}}
+
+% Un peu de souplesse dans la justification pour éviter les débordements de marge
+\emergencystretch=2em
+
+%------------ Fin Packages ----------------

@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+box "Service NLP (Python / FastAPI)" #F5F8FF
+  participant "Point d'accès\nFastAPI" as NLP
+  participant "Moteur\nde score" as SCO
+end box
+database "MongoDB" as DB
+
+Candidat -> FE : Choisit un CV et un poste cible,\nlance la comparaison
+FE -> API : POST /api/postes/:id/comparaison { cvId } + JWT
+API -> DB : Charge le CV et le poste cible
+DB --> API : CV (compétences, plongements),\nexigences (w_k), plongements des offres
+API -> API : Vérifie que le CV et le poste\nappartiennent à l'utilisateur
+API -> NLP : POST /comparer { cv, exigences, offres }
+loop pour chaque compétence k demandée
+  alt k trouvée par les règles dans le CV
+    NLP -> NLP : m_k = 1
+  else k absente du CV
+    NLP -> SCO : Similarité maximale s_k entre k\net les phrases du CV (cosinus)
+    SCO --> NLP : s_k et phrase du CV la plus proche
+    alt s_k ≥ θ
+      NLP -> NLP : m_k = s_k (« probablement couverte »)
+    else s_k < θ
+      NLP -> NLP : m_k = 0 (« manquante »)
+    end
+  end
+end
+NLP -> SCO : Score de couverture S_comp = Σ w_k·m_k / Σ w_k
+SCO --> NLP : S_comp
+NLP -> SCO : Score sémantique S_sém (pour chaque phrase des offres,\nmeilleure similarité avec le CV, puis moyenne)
+SCO --> NLP : S_sém
+NLP -> SCO : Score hybride S = α·S_comp + (1 − α)·S_sém
+SCO --> NLP : S
+NLP -> NLP : Générer les recommandations classées par impact
+NLP --> API : S_comp, S_sém, S, compétences présentes,\nprobablement couvertes et manquantes, recommandations
+API -> DB : Enregistre l'analyse (historique)
+API --> FE : 200 OK + résultat
+FE --> Candidat : Affiche les scores, les compétences\net les recommandations
+@enduml

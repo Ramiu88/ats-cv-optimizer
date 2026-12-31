@@ -1,0 +1,343 @@
+\chapter{Réalisation et tests}
+\label{chap:realisation}
+
+\section{Introduction}
+
+Ce chapitre présente la réalisation de la plateforme : les technologies retenues et la
+justification de ces choix, le déploiement, puis les principales interfaces. Il présente
+ensuite l'évaluation expérimentale du moteur NLP -- qualité de l'extraction des
+compétences, qualité du matching et temps de traitement -- et les tests fonctionnels.
+
+\section{Technologies retenues}
+
+Le tableau~\ref{tab:technologies} résume les technologies utilisées et la raison de
+chaque choix.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{2.2cm}|p{2.9cm}|p{8.3cm}|}
+\hline
+\textbf{Couche} & \textbf{Technologie} & \textbf{Justification du choix} \\
+\hline
+Frontend & React, Vite, Tailwind CSS & Aperçu du CV en temps réel grâce aux composants réactifs ; écosystème permettant de générer un PDF à texte sélectionnable (\texttt{@react-pdf/renderer}) ; technologie déjà maîtrisée par l'équipe. \\
+\hline
+API applicative & Node.js, Express & Même langage que le frontend ; framework léger, suffisant pour une API dont le rôle est l'authentification, l'accès aux données et l'orchestration ; le traitement lourd est délégué au service NLP. \\
+\hline
+Service NLP & Python, FastAPI & Python concentre les bibliothèques de NLP de référence ; FastAPI valide automatiquement les données reçues et documente les points d'accès, ce qui simplifie l'intégration avec l'API Express. \\
+\hline
+Règles NLP & spaCy & Modèles prêts à l'emploi pour le français et l'anglais (lemmatisation de qualité) ; \textit{PhraseMatcher} adapté à la recherche rapide de longues listes de compétences. \\
+\hline
+Plongements & sentence-transformers, modèle multilingue & Exécution locale, gratuite et reproductible, contrairement à un LLM interrogé à distance ; un modèle multilingue place le français et l'anglais dans un même espace, ce qu'un modèle monolingue ne permet pas. \\
+\hline
+Extraction de texte & pdfplumber, python-docx & pdfplumber fournit la position de chaque mot, indispensable pour détecter une mise en page en colonnes (critère C2 de lisibilité). \\
+\hline
+Référence d'évaluation & scikit-learn (TF-IDF) & Implémentation standard de TF-IDF et de la similarité cosinus, utilisée comme méthode de référence. \\
+\hline
+Base de données & MongoDB, Mongoose & Le contenu d'un CV est semi-structuré et varie d'un utilisateur à l'autre ; les plongements sont stockés directement avec leur document. \\
+\hline
+Déploiement & Docker, Docker Compose & Les quatre services (frontend, API, service NLP, base) démarrent en une commande, dans un environnement identique pour tous les membres de l'équipe. \\
+\hline
+Gestion de projet & Git, GitHub, Trello & Branche et \textit{pull request} par tâche, revue de code ; suivi Kanban des tâches. \\
+\hline
+\end{tabular}
+\caption{Technologies retenues et justification des choix}
+\label{tab:technologies}
+\end{table}
+
+\section{Déploiement}
+
+L'application est déployée avec Docker Compose sous la forme de quatre conteneurs : le
+frontend, l'API applicative, le service NLP et la base MongoDB. Le service NLP n'est
+accessible que depuis le réseau interne de Docker, et seul le frontend est exposé à
+l'utilisateur. Les mesures de temps de
+l'évaluation ont été réalisées hors conteneur, sur un ordinateur équipé d'un processeur
+Apple M2, sous macOS, avec Python 3.14.
+
+\section{Interfaces de la plateforme}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.49\textwidth]{captures/fig4-1a_inscription.png}\hfill
+    \includegraphics[width=0.49\textwidth]{captures/fig4-1b_connexion.png}
+    \caption{Pages d'inscription et de connexion}
+    \label{fig:auth}
+\end{figure}
+
+Le \textbf{tableau de bord} rassemble les CV et les postes cibles du candidat et donne
+accès directement à chaque action : créer, importer ou modifier un CV, créer un poste
+cible, comparer, analyser la lisibilité, consulter les offres recommandées, exporter.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{captures/fig4-2_tableau_de_bord.png}
+    \caption{Tableau de bord du candidat}
+    \label{fig:dashboard}
+\end{figure}
+
+L'\textbf{éditeur de CV} présente le formulaire par rubriques et l'aperçu du CV, mis à
+jour en temps réel. À la création, le candidat part d'un formulaire vide et choisit un
+modèle ; à la modification, il retrouve son CV existant.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{captures/fig4-3_editeur_cv.png}
+    \caption{Éditeur de CV avec aperçu en temps réel}
+    \label{fig:editeur}
+\end{figure}
+
+La page du \textbf{poste cible} affiche les offres ajoutées et les compétences demandées,
+classées par fréquence.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{captures/fig4-4_poste_cible.png}
+    \caption{Poste cible : offres et compétences classées par fréquence}
+    \label{fig:poste}
+\end{figure}
+
+La page de \textbf{comparaison} affiche le score hybride et ses composantes, ainsi que
+les compétences présentes, probablement couvertes -- avec la phrase du CV correspondante
+-- et manquantes.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{captures/fig4-5_comparaison.png}
+    \caption{Comparaison du CV au poste cible}
+    \label{fig:comparaison}
+\end{figure}
+
+La page de \textbf{lisibilité ATS} affiche le score, le détail des six critères, les
+recommandations et le texte extrait à côté du CV original.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{captures/fig4-6_lisibilite.png}
+    \caption{Analyse de lisibilité ATS et texte extrait}
+    \label{fig:lisibilite_ecran}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{captures/fig4-7_offres_recommandees.png}
+    \caption{Offres recommandées, avec leur score et leur explication}
+    \label{fig:recommandations}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{captures/fig4-8_admin_referentiel.png}
+    \caption{Espace administrateur : référentiel de compétences bilingue}
+    \label{fig:admin}
+\end{figure}
+
+\section{Évaluation expérimentale}
+\label{sec:evaluation}
+
+\subsection{Objectifs}
+
+L'évaluation répond à trois questions :
+\begin{enumerate}
+    \item \textbf{Extraction} : avec quelle qualité l'extraction par règles retrouve-t-elle
+    les compétences présentes dans les CV et les offres ?
+    \item \textbf{Matching} : le score hybride recommande-t-il des offres plus pertinentes
+    que les approches TF-IDF, règles seules et sémantique seule ?
+    \item \textbf{Temps de traitement} : quel est le coût en temps de chaque approche ?
+\end{enumerate}
+
+\subsection{Constitution du corpus}
+
+\begin{itemize}
+    \item \textbf{Offres d'emploi} : 20 offres réelles du domaine informatique (10 en
+    français, 10 en anglais), récupérées par script via les interfaces publiques de sites
+    de recrutement d'entreprises, puis débarrassées du nom des entreprises.
+    \item \textbf{CV} : 8 CV fictifs, générés à l'aide d'un assistant d'IA (Claude),
+    couvrant quatre profils (développement Java, développement web, données,
+    infrastructure et réseaux), en français et en anglais, dont deux sur deux colonnes.
+    \item \textbf{Annotation de la pertinence} : les 160 couples CV / offre ont été
+    annotés par le même assistant d'IA, avant tout calcul de score. Une offre est jugée
+    pertinente si son métier et ses technologies principales correspondent au CV, sans
+    tenir compte de l'ancienneté demandée. Avec un seul annotateur, aucun accord
+    inter-annotateurs n'est mesuré.
+    \item \textbf{Annotation des compétences} : établie de la même manière pour 18
+    documents (8 CV et 10 offres), en incluant les compétences absentes du référentiel.
+    Les technologies citées seulement comme partenariats de l'entreprise sont exclues.
+\end{itemize}
+
+Le référentiel utilisé compte 134 compétences. Ce corpus réduit donne à l'évaluation un
+caractère exploratoire.
+
+\subsection{Méthodes comparées}
+
+\begin{itemize}
+    \item \textbf{TF-IDF} (référence) : vecteurs TF-IDF du CV et de l'offre, comparés par
+    similarité cosinus~\cite{Salton1988} ;
+    \item \textbf{Règles seules} : score de couverture calculé uniquement à partir des
+    compétences trouvées par les règles (sans rattrapage sémantique) ;
+    \item \textbf{Sémantique seule} : score sémantique $S_{\text{sém}}$ ;
+    \item \textbf{Hybride} : score hybride $S$ (chapitre~\ref{chap:moteur_nlp}).
+\end{itemize}
+
+\subsection{Mesures}
+
+\paragraph{Qualité de l'extraction.} Pour chaque document annoté, les compétences
+extraites sont comparées aux compétences de référence : un vrai positif ($VP$) est une
+compétence extraite et présente dans la référence, un faux positif ($FP$) une compétence
+extraite à tort, un faux négatif ($FN$) une compétence de la référence non
+extraite~\cite{Manning2008} :
+
+\begin{equation}
+    P = \frac{VP}{VP + FP}, \qquad R = \frac{VP}{VP + FN}, \qquad F_1 = \frac{2 \, P \, R}{P + R}
+\end{equation}
+
+La précision $P$ mesure la part des compétences extraites qui sont correctes, le rappel
+$R$ la part des compétences réelles qui sont retrouvées, et $F_1$ leur moyenne harmonique.
+
+\paragraph{Qualité du matching.} Pour chaque CV, les offres sont classées par chaque
+méthode, et l'on mesure la précision des cinq premières offres~\cite{Manning2008} :
+
+\begin{equation}
+    \text{Précision@5} = \frac{\text{nombre d'offres pertinentes parmi les 5 premières}}{5}
+\end{equation}
+
+La valeur retenue pour chaque méthode est la moyenne sur les CV de test. À score
+égal, les offres n'ont pas d'ordre entre elles : la part moyenne d'offres pertinentes du
+groupe est alors comptée.
+
+\paragraph{Temps de traitement.} Le temps moyen de calcul du classement des offres pour un
+CV est mesuré pour chaque méthode, sur la même machine, en distinguant le temps
+d'indexation, réalisé une fois par document, du temps de matching à la demande.
+
+\subsection{Réglage des paramètres}
+
+Le corpus annoté est divisé en deux parties. Sur la première, plusieurs valeurs de
+$\alpha$ (de 0 à 1 par pas de 0,1) et de $\theta$ (de 0,5 à 0,8 par pas de 0,05) sont
+essayées, et le couple donnant la meilleure Précision@5 est retenu. Les résultats
+présentés ci-dessous sont mesurés sur la seconde partie, qui n'a pas servi au réglage.
+
+Quatre CV servent au réglage et quatre au test. Sur les CV de réglage, 63 des 77 couples
+$(\alpha, \theta)$ donnent la même Précision@5 maximale (0,45). Les données ne permettent
+donc pas de les départager, et les valeurs initiales $\alpha = 0{,}6$ et
+$\theta = 0{,}6$ sont conservées.
+
+\subsection{Résultats}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Documents} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} \\
+\hline
+CV & 0,98 & 0,79 & 0,88 \\
+\hline
+Offres d'emploi & 0,90 & 0,68 & 0,77 \\
+\hline
+Ensemble & 0,94 & 0,73 & 0,82 \\
+\hline
+\end{tabular}
+\caption{Qualité de l'extraction des compétences par règles}
+\label{tab:resultats_extraction}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Méthode} & \textbf{Précision@5} & \makecell{\textbf{Temps de}\\\textbf{matching par}\\\textbf{CV (ms)}} & \makecell{\textbf{Temps}\\\textbf{d'indexation par}\\\textbf{document (ms)}} \\
+\hline
+TF-IDF (référence) & 0,50 & 0,23 & 0,46 \\
+\hline
+Règles seules & 0,70 & 0,02 & 34,37 \\
+\hline
+Sémantique seule & 0,55 & 3,40 & 52,25 \\
+\hline
+Hybride & 0,70 & 5,91 & 79,87 \\
+\hline
+\end{tabular}
+\caption{Comparaison des approches de matching}
+\label{tab:resultats_matching}
+\end{table}
+
+\subsection{Interprétation}
+
+\paragraph{Extraction.} La précision est élevée (0,94) : une compétence trouvée par les
+règles est presque toujours correcte. Le rappel est plus faible (0,73), pour deux raisons.
+D'abord, certaines compétences manquent au référentiel : BigQuery, Airflow, dbt, BGP ou
+Datadog. Ensuite, certaines formulations ne correspondent à aucune variante : « petits
+services indépendants » pour les microservices, ou « Spring » employé seul. Les fausses
+détections viennent surtout du texte de présentation des entreprises (AWS cité comme
+partenaire) et de noms composés (« GitHub Actions » reconnu comme Git).
+
+\paragraph{Matching.} Sur les quatre CV de test, l'approche hybride (0,70) dépasse TF-IDF
+(0,50) et la sémantique seule (0,55), mais fait jeu égal avec les règles seules (0,70).
+Elle classe mieux les offres du CV d'ingénieur données (0,80 contre 0,60) et moins bien
+celles d'un CV Java (0,60 contre 0,80). L'apport de la couche sémantique au classement
+n'est donc pas démontré sur ce corpus. L'approche permet toutefois des rapprochements entre
+langues : pour le CV français d'analyste de données (CV de réglage), l'offre anglaise
+« Data Analyst » arrive en tête, avec un score hybride de 0,74.
+
+\paragraph{Temps de traitement.} L'indexation hybride coûte environ 80~ms par document,
+mais n'est faite qu'une fois. Classer les 20 offres pour un CV prend ensuite environ 6~ms,
+ce qui respecte l'exigence de quelques secondes.
+
+\paragraph{Limites.}
+\begin{itemize}
+    \item Les segments très courts provoquent de faux rapprochements : la ligne
+    « Français, anglais » d'un CV est rapprochée de Java (0,68) et de Vue.js (0,69), et le
+    titre « Expérience professionnelle » de « Travail en équipe » (0,71). Ces valeurs
+    dépassent $\theta$, si bien qu'une offre de réseau non pertinente arrive en tête pour
+    le CV DevOps. Écarter les titres et les listes de langues avant le calcul des
+    plongements est la première amélioration à apporter.
+    \item Le corpus est petit : avec quatre CV de test, une seule offre bien ou mal classée
+    change la moyenne de 0,05.
+    \item Les CV et les annotations viennent du même assistant d'IA, qui a aussi complété
+    le référentiel de compétences. Les résultats, surtout ceux des CV, sont donc
+    probablement optimistes et devront être confirmés par des annotateurs humains.
+\end{itemize}
+
+\section{Tests fonctionnels}
+
+Le tableau~\ref{tab:tests} présente les principaux scénarios de test, issus des
+diagrammes de séquence.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{5.2cm}|p{6.2cm}|c|}
+\hline
+\textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Statut} \\
+\hline
+Inscription avec un e-mail déjà utilisé & Refus (409) et message explicite & Validé \\
+\hline
+Connexion avec un mot de passe erroné & Refus (401), aucun jeton délivré & Validé \\
+\hline
+Accès au CV d'un autre utilisateur & Refus de l'API & Validé \\
+\hline
+Import d'un PDF scanné & Refus (422) et message « aucun texte n'a pu être extrait » & Validé \\
+\hline
+Analyse de lisibilité d'un CV sur deux colonnes & Note faible au critère C2 et recommandation de changer de modèle & Validé \\
+\hline
+Comparaison d'un CV écrivant « gestion de projet » à une offre demandant « project management » & Compétence reconnue comme présente & Validé \\
+\hline
+Recommandation avec un catalogue vide & Message « aucune offre disponible » & Validé \\
+\hline
+Ajout d'une compétence par un utilisateur non administrateur & Refus (403) & Validé \\
+\hline
+Ajout d'une compétence par l'administrateur & Compétence reconnue dans l'analyse suivante, sans redémarrage & Validé \\
+\hline
+\end{tabular}
+\caption{Scénarios de tests fonctionnels}
+\label{tab:tests}
+\end{table}
+
+\section{Conclusion}
+
+Ce chapitre a présenté la réalisation de la plateforme, la justification des choix
+technologiques, ses principales interfaces, le protocole et les résultats de l'évaluation
+expérimentale, ainsi que les tests fonctionnels. L'extraction par règles
+atteint un F1 de 0,82. L'approche hybride obtient une Précision@5 de 0,70, contre 0,50 pour
+TF-IDF, sans dépasser les règles seules sur ce corpus réduit.

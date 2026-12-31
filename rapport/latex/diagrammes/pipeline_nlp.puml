@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam activity {
+  BackgroundColor #F5F8FF
+  BorderColor #4A6FA5
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #4A6FA5
+}
+skinparam partition {
+  BorderColor #4A6FA5
+}
+start
+partition "A. Indexation : une seule fois, à l'enregistrement d'un CV ou d'une offre" {
+  :Extraction du texte et de la position des mots\n(PDF / DOCX → texte brut);
+  :Prétraitement : langue, normalisation,\nsegmentation, lemmatisation;
+  fork
+    :Extraction par règles :\nsections, coordonnées, compétences\n(référentiel FR / EN);
+  fork again
+    :Représentation sémantique :\nplongement de chaque phrase\n(modèle multilingue);
+  end fork
+  :Enregistrement : texte extrait, compétences,\nplongements, informations de mise en page;
+}
+partition "B. Traitements à la demande, indépendants les uns des autres" {
+  if (Demande du candidat) then ([comparaison\nà un poste cible])
+    :Score de couverture des compétences\n(règles + rattrapage sémantique, seuil θ);
+    :Score sémantique (similarité cosinus);
+    :Score hybride\net recommandations;
+  elseif () then ([offres\nrecommandées])
+    :Score hybride entre le CV\net chaque offre du catalogue;
+    :Tri et sélection\ndes meilleures offres;
+  elseif () then ([lisibilité\nATS])
+    :Évaluation des critères\nde lisibilité;
+    :Score de lisibilité ATS\net texte extrait;
+  else ([export])
+    :Génération du fichier\n(aucun traitement NLP);
+  endif
+}
+stop
+@enduml

@@ -1,0 +1,50 @@
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion générale et perspectives}{Conclusion générale et perspectives}
+
+Ce projet de fin d'année a porté sur la conception et le développement d'une plateforme
+intelligente d'optimisation de CV pour les systèmes ATS. Partant du constat que des
+candidats qualifiés sont écartés parce que leur CV est mal lu ou ne reprend pas les termes
+attendus, nous avons conçu une plateforme qui permet au candidat de construire un CV
+lisible par les ATS, d'identifier les compétences les plus demandées pour le poste qu'il
+vise, de mesurer la correspondance de son CV avec ce poste, d'estimer sa lisibilité et de
+découvrir des offres adaptées à son profil.
+
+Le c\oe{}ur du projet est un moteur NLP hybride et explicable : une extraction par règles,
+fondée sur un référentiel de compétences bilingue, assure la précision et la traçabilité
+des résultats, tandis qu'un matching sémantique multilingue reconnaît les compétences
+formulées autrement ou dans l'autre langue. Le seuil $\theta$ et le paramètre $\alpha$
+relient ces deux couches dans un score unique, dont chaque composante peut être expliquée
+au candidat. L'évaluation, exploratoire, montre que l'extraction par règles est précise
+(0,94) mais limitée par la couverture du référentiel (rappel de 0,73). Le score hybride
+classe mieux les offres que TF-IDF (Précision@5 de 0,70 contre 0,50), au même niveau que
+les règles seules ; l'intérêt de la couche sémantique reste à confirmer sur un corpus plus
+large, annoté par plusieurs personnes.
+
+Sur le plan personnel, ce projet nous a permis de \aremplir{apports personnels et
+techniques de l'équipe : travail en équipe avec Scrum et Kanban, conception d'une
+architecture à plusieurs services, découverte du NLP, démarche d'évaluation
+expérimentale}.
+
+\section*{Perspectives}
+
+Plusieurs évolutions peuvent prolonger ce travail :
+\begin{itemize}
+    \item \textbf{Améliorer le matching sémantique} : écarter les segments trop courts
+    (titres, listes de langues), qui provoquent de faux rapprochements ;
+    \item \textbf{Proposer des reformulations par IA} : intégrer le service optionnel prévu
+    dans la conception, à la demande du candidat ;
+    \item \textbf{Gérer les modèles de CV} : permettre à l'administrateur d'ajouter et de
+    modifier des modèles, aujourd'hui au nombre de trois et fixes ;
+    \item \textbf{Enrichir le corpus et le référentiel} : élargir le corpus d'évaluation
+    et étendre le référentiel à d'autres domaines que l'informatique ;
+    \item \textbf{Ajuster automatiquement les paramètres} : apprendre les valeurs de
+    $\alpha$, de $\theta$ et des poids du score de lisibilité à partir de données
+    annotées plus nombreuses ;
+    \item \textbf{Ajouter une langue} : prendre en charge l'arabe, très présent sur le
+    marché marocain, grâce au modèle de plongements multilingue ;
+    \item \textbf{Accélérer la recommandation} : utiliser un index vectoriel pour
+    rechercher les offres proches lorsque le catalogue devient volumineux ;
+    \item \textbf{Mieux connaître les ATS} : comparer l'extraction de texte de la
+    plateforme à celle d'ATS réels afin d'affiner le score de lisibilité.
+\end{itemize}

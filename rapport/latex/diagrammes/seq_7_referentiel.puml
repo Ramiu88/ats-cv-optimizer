@@ -1,0 +1,32 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Administrateur as Admin
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+participant "Service NLP\n(Python / FastAPI)" as NLP
+database "MongoDB" as DB
+
+Admin -> FE : Ajoute la compétence « Gestion de projet »\n(FR : gestion de projet, pilotage de projet ;\nEN : project management)
+FE -> API : POST /api/admin/competences + JWT
+API -> API : Vérifie le jeton et le rôle ADMIN
+alt rôle différent de ADMIN
+  API --> FE : 403 Forbidden
+  FE --> Admin : « Accès refusé »
+else administrateur
+  API -> DB : Vérifie qu'aucune compétence\nn'a déjà ce libellé
+  DB --> API : Résultat
+  API -> DB : Enregistre la compétence et ses variantes
+  API -> NLP : POST /recharger-referentiel
+  NLP -> DB : Charge le référentiel à jour
+  DB --> NLP : Compétences et variantes
+  NLP -> NLP : Lemmatise les variantes et reconstruit\nle PhraseMatcher
+  NLP --> API : Référentiel rechargé
+  API --> FE : 201 Created
+  FE --> Admin : Compétence prise en compte\ndans les prochaines analyses
+end
+@enduml

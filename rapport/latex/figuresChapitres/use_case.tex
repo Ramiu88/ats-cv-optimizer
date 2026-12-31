@@ -1,0 +1,78 @@
+% Diagramme de cas d'utilisation, dessiné en TikZ avec des positions fixes
+% pour éviter tout croisement de lignes.
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  uc/.style={ellipse, draw=blue!50!black, fill=blue!4, minimum width=4.3cm,
+             minimum height=1.0cm, align=center, font=\footnotesize, inner sep=1pt},
+  assoc/.style={draw=black!70},
+  dep/.style={draw=black!70, dashed, -{Stealth[open]}},
+  gen/.style={draw=black!70, -{Triangle[open, length=3mm, width=3mm]}},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+\newcommand{\acteur}[3]{% #1 nom du noeud, #2 position, #3 libellé
+  \begin{scope}[shift={#2}]
+    \draw (0,0.55) circle (0.17);
+    \draw (0,0.38) -- (0,-0.1);
+    \draw (-0.3,0.22) -- (0.3,0.22);
+    \draw (0,-0.1) -- (-0.22,-0.48);
+    \draw (0,-0.1) -- (0.22,-0.48);
+    \node[font=\footnotesize, align=center, below] at (0,-0.5) {#3};
+    \coordinate (#1-d) at (0.35,0.2);
+    \coordinate (#1-g) at (-0.35,0.2);
+    \coordinate (#1-h) at (0,0.75);
+    \coordinate (#1-b) at (0,-1.05);
+  \end{scope}}
+
+% Limite du système
+\draw[thick, blue!50!black] (2.7,0.9) rectangle (13.9,-17.4);
+\node[font=\small\bfseries, anchor=north] at (8.3,0.85) {Plateforme d'optimisation de CV};
+
+% Colonne 1 : cas d'utilisation du candidat
+\node[uc] (auth)    at (5.3,-0.4)   {S'authentifier};
+\node[uc] (creer)   at (5.3,-1.75)  {Créer un CV};
+\node[uc] (modif)   at (5.3,-3.1)   {Modifier un CV};
+\node[uc] (import)  at (5.3,-4.45)  {Importer un CV existant\\(PDF / DOCX)};
+\node[uc] (export)  at (5.3,-5.8)   {Exporter le CV\\(PDF / DOCX)};
+\node[uc] (poste)   at (5.3,-7.15)  {Créer un poste cible};
+\node[uc] (comp)    at (5.3,-8.5)   {Comparer le CV\\au poste cible};
+\node[uc] (lisib)   at (5.3,-9.85)  {Analyser la lisibilité ATS\\du CV};
+\node[uc] (reco)    at (5.3,-11.2)  {Consulter les offres\\recommandées};
+\node[uc] (hist)    at (5.3,-12.55) {Consulter l'historique\\des analyses};
+
+% Colonne 2 : cas inclus / étendus, puis cas de l'administrateur
+\node[uc] (modele)  at (11.2,-1.75) {Choisir un modèle ATS};
+\node[uc] (ia)      at (11.2,-3.1)  {Suggestions de reformulation\\(IA) -- \textit{prévu}};
+\node[uc] (offres)  at (11.2,-7.15) {Ajouter des offres\\au poste cible};
+\node[uc] (exig)    at (11.2,-8.5)  {Analyser les exigences\\du poste};
+\node[uc] (vue)     at (11.2,-9.85) {Consulter le texte extrait\\(vue ATS)};
+\node[uc] (detail)  at (11.2,-11.2) {Voir le détail\\de la correspondance};
+\node[uc] (aref)    at (11.2,-13.9) {Gérer le référentiel\\de compétences FR / EN};
+\node[uc] (acat)    at (11.2,-15.25){Gérer le catalogue\\d'offres};
+\node[uc] (amod)    at (11.2,-16.6) {Gérer les comptes\\utilisateurs};
+
+% Acteurs
+\acteur{util}{(1.0,-0.6)}{Utilisateur}
+\acteur{cand}{(1.0,-7.3)}{Candidat}
+\acteur{adm}{(15.5,-15.4)}{Administrateur}
+\acteur{sia}{(15.5,-3.3)}{Service IA\\\scriptsize(externe)}
+
+% Généralisations
+\draw[gen] (cand-h) -- (util-b);
+\draw[gen] (adm-h) -- (15.5,-12.0) -- (17.0,-12.0) -- (17.0,1.6) -- (1.0,1.6) -- (util-h);
+
+% Associations
+\draw[assoc] (util-d) -- (auth.west);
+\foreach \u in {creer, modif, import, export, poste, comp, lisib, reco, hist}
+  \draw[assoc] (cand-d) -- (\u.west);
+\foreach \u in {aref, acat, amod}
+  \draw[assoc] (adm-g) -- (\u.east);
+\draw[assoc] (ia.east) -- (sia-g);
+
+% Relations include / extend
+\draw[dep] (creer.east) -- node[lbl, above=1pt] {\guillemotleft include\guillemotright} (modele.west);
+\draw[dep] (ia.west)    -- node[lbl, above=1pt] {\guillemotleft extend\guillemotright} (modif.east);
+\draw[dep] (poste.east) -- node[lbl, above=1pt] {\guillemotleft include\guillemotright} (offres.west);
+\draw[dep] (comp.east)  -- node[lbl, above=1pt] {\guillemotleft include\guillemotright} (exig.west);
+\draw[dep] (vue.west)   -- node[lbl, above=1pt] {\guillemotleft extend\guillemotright} (lisib.east);
+\draw[dep] (detail.west)-- node[lbl, above=1pt] {\guillemotleft extend\guillemotright} (reco.east);
+\end{tikzpicture}}

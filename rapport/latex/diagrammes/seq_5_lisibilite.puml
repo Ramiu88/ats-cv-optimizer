@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+autonumber
+actor Candidat
+participant "Frontend\n(React)" as FE
+participant "API\n(Express)" as API
+box "Service NLP (Python / FastAPI)" #F5F8FF
+  participant "Point d'accès\nFastAPI" as NLP
+  participant "Analyse de\nla mise en page" as LAY
+  participant "Extraction\npar règles" as RUL
+end box
+database "MongoDB" as DB
+
+Candidat -> FE : Lance l'analyse de lisibilité ATS d'un CV
+FE -> API : POST /api/cv/:id/lisibilite + JWT
+API -> DB : Charge le CV
+DB --> API : Fichier exporté ou importé,\ntexte extrait et positions des mots
+API -> API : Vérifie que le CV appartient à l'utilisateur
+API -> NLP : POST /lisibilite { texte, positions, sections }
+NLP -> LAY : C1 : texte extractible ?\n(rapport caractères extraits / attendus)
+LAY --> NLP : c_1
+NLP -> LAY : C2 : mise en page sur une seule colonne ?\n(regroupement des abscisses des mots)
+LAY --> NLP : c_2
+NLP -> RUL : C3 : sections standard détectées\n(Expérience, Formation, Compétences...)
+RUL --> NLP : c_3 = sections trouvées / sections attendues
+NLP -> RUL : C4 : coordonnées détectées\n(e-mail, téléphone)
+RUL --> NLP : c_4
+NLP -> RUL : C5 : dates lisibles dans les expériences\net la formation
+RUL --> NLP : c_5
+NLP -> LAY : C6 : longueur adaptée (1 à 2 pages,\nnombre de mots)
+LAY --> NLP : c_6
+NLP -> NLP : Score de lisibilité L = 100 × Σ v_j·c_j
+NLP -> NLP : Recommandation pour chaque critère\nnon satisfait
+NLP --> API : L, détail des critères, recommandations,\ntexte extrait
+API -> DB : Enregistre le score de lisibilité (historique)
+API --> FE : 200 OK + résultat
+FE --> Candidat : Affiche le score, le détail des critères\net le texte extrait (vue ATS)
+opt texte extrait illisible
+  Candidat -> FE : Change de modèle de CV
+  FE --> Candidat : Nouvel aperçu, analyse à relancer
+end
+@enduml
