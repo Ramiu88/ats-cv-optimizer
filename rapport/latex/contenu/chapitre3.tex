@@ -105,8 +105,8 @@ qu'il contient.
 \subsection{Représentation sémantique}
 
 Le CV et l'offre sont découpés en \textbf{segments} : une phrase ou une puce
-d'expérience. Les titres de rubriques et les listes de langues sont écartés, car leurs
-plongements sont proches de compétences sans rapport. Chaque segment restant est transformé en un vecteur par un modèle multilingue de
+d'expérience. Les titres de rubriques, les listes de langues et le nom du
+candidat sont écartés, car leurs plongements sont proches de compétences sans rapport. Chaque segment restant est transformé en un vecteur par un modèle multilingue de
 type Sentence-BERT~\cite{Reimers2019,Reimers2020}, disponible dans la bibliothèque
 sentence-transformers~\cite{SentenceTransformers}, par exemple le modèle
 \texttt{paraphrase-\allowbreak multilingual-\allowbreak MiniLM-\allowbreak L12-\allowbreak v2}.
