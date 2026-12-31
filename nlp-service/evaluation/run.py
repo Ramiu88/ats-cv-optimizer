@@ -306,11 +306,14 @@ def cmd_evaluer(base, cvs, offers, referential, single=None):
         raise C.CorpusError("rien à mesurer.\n  " + "\n  ".join(todo))
 
     from app.engine import Engine
+    from app.rules import parse_profile
 
     skills = json.loads(Path(referential).read_text(encoding="utf-8"))
     engine = Engine()
     engine.repo.load(skills)
-    indexes = {n: engine.index_text(d["text"], layout=d["layout"]) for n, d in {**cvs, **offers}.items()}
+    # As in the platform, the name found in an imported CV is not embedded.
+    indexes = {n: engine.index_text(d["text"], layout=d["layout"], name=parse_profile(d["text"])["fullName"]) for n, d in cvs.items()}
+    indexes |= {n: engine.index_text(d["text"], layout=d["layout"]) for n, d in offers.items()}
     en = sum(indexes[o]["language"] == "en" for o in offers)
     r = {
         "date": datetime.now().strftime("%d/%m/%Y"), "machine": machine(), "accord": agr, "annotateur_unique": single,

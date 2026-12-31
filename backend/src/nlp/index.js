@@ -12,7 +12,7 @@ import { httpNlp } from './http.js'
 export const nlp = config.nlpUrl ? httpNlp(config.nlpUrl, config.nlpTimeoutMs) : liteNlp(getSkills)
 
 // Change the number when indexing changes, so stored indexes are recomputed.
-const INDEX_ENGINE = `${nlp.engine}@2`
+const INDEX_ENGINE = `${nlp.engine}@3`
 
 const hash = (text) => createHash('sha1').update(text).digest('hex')
 
@@ -44,7 +44,7 @@ export async function ensureCvIndex(cv) {
   const opts = original
     ? { layout: cv.index.layout, dates: cv.index.dates }
     : { layout: { twoColumnLineShare: 0 }, dates: dateStats(cv.content) } // templates are single-column
-  const index = await stamp(await nlp.indexText(text, opts), text)
+  const index = await stamp(await nlp.indexText(text, { ...opts, name: cv.content.profile?.fullName?.slice(0, 200) || null }), text)
   await Cv.updateOne({ _id: cv._id }, { $set: { index } }, { timestamps: false })
   cv.index = index
   return index

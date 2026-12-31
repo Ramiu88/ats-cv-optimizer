@@ -45,16 +45,16 @@ Mesurée sur les 4 CV qui n’ont pas servi au réglage. Précision@5 maximale a
 
 | Méthode | Précision@5 | Matching par CV (ms) | Indexation par document (ms) |
 |---|---|---|---|
-| TF-IDF (référence) | 0,50 | 0,25 | 0,45 |
-| Règles seules | 0,70 | 0,02 | 33,85 |
-| Sémantique seule | 0,55 | 3,31 | 48,28 |
-| Hybride | 0,75 | 5,60 | 82,92 |
+| TF-IDF (référence) | 0,50 | 0,25 | 0,47 |
+| Règles seules | 0,70 | 0,02 | 35,20 |
+| Sémantique seule | 0,55 | 3,59 | 47,80 |
+| Hybride | 0,70 | 5,51 | 85,35 |
 
 ### Précision@5 par CV
 
 | CV | Offres pertinentes | TF-IDF (référence) | Règles seules | Sémantique seule | Hybride |
 |---|---|---|---|---|---|
-| `cv01_java_fr.docx` | 6 | 0,60 | 0,80 | 0,40 | 0,80 |
+| `cv01_java_fr.docx` | 6 | 0,60 | 0,80 | 0,40 | 0,60 |
 | `cv02_java_en.txt` | 6 | 0,40 | 0,80 | 0,60 | 0,80 |
 | `cv03_front_fr.pdf` | 5 | 0,40 | 0,60 | 0,40 | 0,60 |
 | `cv06_data_engineer_en.docx` | 5 | 0,60 | 0,60 | 0,80 | 0,80 |

@@ -27,10 +27,10 @@ Les mesures de temps ont été réalisées sur un ordinateur équipé d’un pro
 ## 5.5 Valeurs retenues
 
 Quatre CV servent au réglage et quatre au test. Sur les CV de réglage, le couple α = 0,7 et θ = 0,5 obtient la meilleure
-Précision@5 (0,50) ; c’est donc celui utilisé pour les résultats ci-dessous. Son avance est toutefois minime : 62 des 77
-couples obtiennent 0,45, soit une seule offre d’écart sur l’ensemble des CV de réglage. Les valeurs initiales
-(α = 0,6 et θ = 0,6), qui donnent la même Précision@5 sur les CV de test (0,75), sont conservées dans la plateforme : un
-θ plus élevé limite les compétences signalées à tort comme probablement couvertes.
+Précision@5 (0,50) ; c’est donc celui utilisé pour les résultats ci-dessous. Son avance est toutefois minime : 62 des 77 couples obtiennent 0,45, soit une seule offre d’écart sur l’ensemble des CV
+de réglage. Les valeurs initiales (α = 0,6 et θ = 0,6) sont donc conservées dans la plateforme : un θ plus élevé
+limite les compétences signalées à tort comme probablement couvertes. À titre indicatif, elles donnent une Précision@5 de
+0,75 sur les CV de test, contre 0,70 pour le couple retenu.
 
 ## 5.6 Résultats
 
@@ -42,10 +42,10 @@ couples obtiennent 0,45, soit une seule offre d’écart sur l’ensemble des CV
 
 | Méthode | Précision@5 | Temps de matching par CV (ms) | Temps d’indexation par document (ms) |
 |---|---|---|---|
-| TF-IDF (référence) | 0,50 | 0,25 | 0,45 |
-| Règles seules | 0,70 | 0,02 | 33,85 |
-| Sémantique seule | 0,55 | 3,31 | 48,28 |
-| Hybride | 0,75 | 5,60 | 82,92 |
+| TF-IDF (référence) | 0,50 | 0,25 | 0,47 |
+| Règles seules | 0,70 | 0,02 | 35,20 |
+| Sémantique seule | 0,55 | 3,59 | 47,80 |
+| Hybride | 0,70 | 5,51 | 85,35 |
 
 ## 5.7 Interprétation
 
@@ -55,21 +55,21 @@ Airflow, dbt, BGP ou Datadog. Ensuite, certaines formulations ne correspondent �
 indépendants » pour les microservices, ou « Spring » employé seul. Les fausses détections viennent surtout du texte de
 présentation des entreprises (AWS cité comme partenaire) et de noms composés (« GitHub Actions » reconnu comme Git).
 
-**Matching.** Sur les quatre CV de test, l’approche hybride (0,75) dépasse TF-IDF (0,50), la sémantique seule (0,55) et, de peu, les
-règles seules (0,70). Cet écart avec les règles vient d’un seul CV, celui d’ingénieur données (0,80 contre 0,60), et
-correspond à une seule offre : il ne suffit pas à démontrer l’apport de la couche sémantique. L’approche permet toutefois
-des rapprochements entre langues : pour le CV français d’analyste de données (CV de réglage), l’offre anglaise « Data
-Analyst » arrive en tête.
+**Matching.** Sur les quatre CV de test, l’approche hybride (0,70) dépasse TF-IDF (0,50) et la sémantique seule (0,55), mais fait
+jeu égal avec les règles seules (0,70). Elle classe mieux les offres du CV d’ingénieur données (0,80 contre 0,60) et moins
+bien celles d’un CV Java (0,60 contre 0,80), où deux offres ne sont séparées que de 0,0001 à la cinquième place. L’apport de
+la couche sémantique au classement n’est donc pas démontré sur ce corpus. L’approche permet toutefois des rapprochements
+entre langues : pour le CV français d’analyste de données (CV de réglage), l’offre anglaise « Data Analyst » arrive en tête.
 
-**Temps.** L’indexation hybride coûte environ 83 ms par document, mais n’est faite qu’une fois. Classer les 20 offres
+**Temps.** L’indexation hybride coûte environ 85 ms par document, mais n’est faite qu’une fois. Classer les 20 offres
 pour un CV prend ensuite environ 6 ms, ce qui respecte l’exigence de quelques secondes.
 
 **Limites.**
-- Une première mesure a révélé que les titres de rubriques et les listes de langues étaient rapprochés à tort de
-compétences : la ligne « Français, anglais » de Java (0,68), ou « Expérience professionnelle » de « Travail en équipe »
-(0,71). Ils sont désormais écartés avant le calcul des plongements, et la Précision@5 de l’approche hybride est passée de
-0,70 à 0,75. Cette correction ayant été décidée à partir des erreurs observées sur ce même corpus, le gain reste à
-confirmer sur de nouveaux documents.
+- Les premières mesures ont révélé que des lignes sans rapport avec une compétence étaient rapprochées à tort de
+certaines d’entre elles : la ligne « Français, anglais » de Java (0,68), ou « Expérience professionnelle » de « Travail en
+équipe » (0,71). Les titres de rubriques, les listes de langues et le nom du candidat sont désormais écartés avant le calcul
+des plongements. Ces corrections rendent les explications plus justes, mais ne changent pas la Précision@5 de l’approche
+hybride (0,70 avant et après).
 - Les intitulés courts restent une source d’erreurs : le titre « Analyste de données » suffit à considérer « Data
 science » (0,82) et « Modélisation de données » (0,77) comme probablement couvertes.
 - Le corpus est petit : 4 CV de test, donc une seule offre bien ou mal classée change la moyenne de 0,05.
@@ -78,9 +78,9 @@ science » (0,82) et « Modélisation de données » (0,77) comme probablement c
 
 ## 7 Conclusion du chapitre
 
-L’extraction par règles atteint un F1 de 0,82. L’approche hybride obtient une Précision@5 de 0,75, contre 0,50 pour TF-IDF et 0,70 pour les règles seules, un écart trop faible pour conclure sur ce corpus réduit.
+L’extraction par règles atteint un F1 de 0,82. L’approche hybride obtient une Précision@5 de 0,70, contre 0,50 pour TF-IDF, sans dépasser les règles seules sur ce corpus réduit.
 
 ## Conclusion générale (bilan)
 
 L’évaluation, exploratoire, montre que l’extraction par règles est précise (0,94) mais limitée par la couverture du
-référentiel (rappel de 0,73). Le score hybride classe mieux les offres que TF-IDF (0,75 contre 0,50), mais à peine mieux que les règles seules (0,70) ; l’intérêt de la couche sémantique reste à confirmer sur un corpus plus large, annoté par plusieurs personnes.
+référentiel (rappel de 0,73). Le score hybride classe mieux les offres que TF-IDF (0,70 contre 0,50), au même niveau que les règles seules ; l’intérêt de la couche sémantique reste à confirmer sur un corpus plus large, annoté par plusieurs personnes.

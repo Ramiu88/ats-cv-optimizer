@@ -130,3 +130,9 @@ def test_language_line_does_not_cover_skills(engine):
     ix = engine.index_text("Administration de serveurs Linux\nFrançais, anglais")
     r = engine.match(ix, [ix], [{"skillId": "java", "freq": 1, "weight": 1.0}])
     assert r["items"][0]["status"] == "missing"
+
+
+def test_candidate_name_is_not_embedded():
+    cv = "Marwane Amal\nDéveloppeur Python\nMarwane Amal a dirigé un projet"
+    assert rules.content_segments(cv, "MARWANE AMAL") == ["Développeur Python", "Marwane Amal a dirigé un projet"]
+    assert "Marwane Amal" in rules.content_segments(cv)  # no name given: an offer

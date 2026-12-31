@@ -36,7 +36,7 @@ export function httpNlp(baseUrl, timeoutMs) {
 
     reloadSkills: () => call('POST', '/recharger-referentiel'),
 
-    indexText: (text, { layout = null, dates = null } = {}) => call('POST', '/indexer-document', { text, layout, dates }),
+    indexText: (text, { layout = null, dates = null, name = null } = {}) => call('POST', '/indexer-document', { text, layout, dates, name }),
 
     async indexFile(buffer, filename, mimetype) {
       const form = new FormData()

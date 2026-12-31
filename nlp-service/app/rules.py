@@ -59,12 +59,14 @@ def _is_language_list(segment: str) -> bool:
     return bool(words & _LANGUAGES) and words <= _LANGUAGES | _LANGUAGE_LEVELS
 
 
-def content_segments(text: str) -> list[str]:
-    """Segments to embed: section headings and language lists are left out,
-    their embeddings are close to unrelated skills."""
+def content_segments(text: str, name: str | None = None) -> list[str]:
+    """Segments to embed: section headings, language lists and the candidate's
+    name are left out, their embeddings are close to unrelated skills."""
+    name_key = normalize(name or "").strip()
     return [
         s for s in segments(text)
-        if not _HEADINGS_ONLY.match(normalize(s).strip(" :")) and not _is_language_list(s)
+        if not (name_key and normalize(s).strip() == name_key)
+        and not _HEADINGS_ONLY.match(normalize(s).strip(" :")) and not _is_language_list(s)
     ]
 
 

@@ -52,6 +52,7 @@ class TextDocument(BaseModel):
     text: str = Field(max_length=200_000)
     layout: Layout | None = None
     dates: Dates | None = None
+    name: str | None = Field(None, max_length=200)  # candidate, for a CV
 
 
 class Indexed(BaseModel):
@@ -128,13 +129,15 @@ async def index_document(request: Request):
             extracted = extract(data, file.filename or "")
         except UnreadableDocument as exc:
             raise HTTPException(422, str(exc)) from exc
-        index = engine().index_text(extracted["text"], layout=extracted["layout"])
-        return {**index, "parsed": rules.parse_profile(extracted["text"])}
+        parsed = rules.parse_profile(extracted["text"])
+        index = engine().index_text(extracted["text"], layout=extracted["layout"], name=parsed["fullName"])
+        return {**index, "parsed": parsed}
     body = TextDocument.model_validate(await request.json())
     return engine().index_text(
         body.text,
         layout=body.layout.model_dump() if body.layout else None,
         dates=body.dates.model_dump() if body.dates else None,
+        name=body.name,
     )
 
 

@@ -20,12 +20,13 @@ class Engine:
         self.repo = SkillRepository(self.pipelines, self.embedder)
 
     # ---------- indexing ----------
-    def index_text(self, text: str, layout: dict | None = None, dates: dict | None = None) -> dict:
-        """Preprocessing, rules and embeddings for one document (CV or offer)."""
+    def index_text(self, text: str, layout: dict | None = None, dates: dict | None = None, name: str | None = None) -> dict:
+        """Preprocessing, rules and embeddings for one document (CV or offer).
+        `name` is the candidate's name, for a CV."""
         text = text or ""
         lang = detect_language(text)
         doc = self.pipelines[lang](text)
-        segs = rules.content_segments(text)
+        segs = rules.content_segments(text, name)
         sections = rules.split_sections(text)
         return {
             "text": text,
